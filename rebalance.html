@@ -40,7 +40,7 @@
 <body class="bg-slate-50 text-slate-800 font-sans min-h-screen antialiased flex flex-col justify-between selection:bg-blue-100 selection:text-blue-900">
 
   <!-- 統一定位頂部導覽列 -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center space-x-3 min-w-0">
         <div class="w-10 h-10 shrink-0 rounded-xl bg-gradient-to-tr from-blue-600 to-cyan-500 flex items-center justify-center text-white shadow-sm font-bold text-lg">
@@ -48,7 +48,7 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight truncate">槓桿投資法｜再平衡資金試算機</h1>
-          <p class="text-xs text-slate-500 hidden sm:block">依大仁哥 50:50 股現比原則，預估目標價位所需準備的交割現金與買賣股數</p>
+          <p class="text-xs text-slate-500 hidden sm:block">依自訂股現比原則（預設 50:50），預估目標價位所需準備的交割現金與買賣股數</p>
         </div>
       </div>
 
@@ -115,6 +115,52 @@
             <input type="number" id="oddShares" step="1" min="0" max="999" class="block w-full px-3.5 py-2.5 text-slate-900 font-semibold font-mono border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white outline-none transition" />
           </div>
 
+          <!-- 目標股現比設定（新增至主面板，預設 50:50，可自由輸入或點選） -->
+          <div class="sm:col-span-2 bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">目標股現比設定（預設 50:50）</span>
+              <span id="ratioStyleBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">經典平衡 50:50</span>
+            </div>
+
+            <!-- 快捷比例按鈕 -->
+            <div class="grid grid-cols-5 gap-1.5">
+              <button type="button" class="ratio-preset py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition" data-ratio="30">30:70</button>
+              <button type="button" class="ratio-preset py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition" data-ratio="40">40:60</button>
+              <button type="button" class="ratio-preset py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition" data-ratio="50">50:50</button>
+              <button type="button" class="ratio-preset py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition" data-ratio="60">60:40</button>
+              <button type="button" class="ratio-preset py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition" data-ratio="70">70:30</button>
+            </div>
+
+            <!-- 雙向連動輸入框 -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="targetRatio" class="block text-[11px] font-semibold text-blue-700 mb-1">股票目標比例 (%)</label>
+                <div class="relative">
+                  <input type="number" id="targetRatio" step="1" min="5" max="95" class="block w-full pl-3 pr-8 py-2 text-slate-900 font-bold font-mono text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white outline-none transition" />
+                  <span class="absolute inset-y-0 right-2.5 flex items-center text-xs font-semibold text-slate-400 pointer-events-none">%</span>
+                </div>
+              </div>
+              <div>
+                <label for="targetCashRatio" class="block text-[11px] font-semibold text-emerald-700 mb-1">防禦現金比例 (%)</label>
+                <div class="relative">
+                  <input type="number" id="targetCashRatio" step="1" min="5" max="95" class="block w-full pl-3 pr-8 py-2 text-slate-900 font-bold font-mono text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 bg-white outline-none transition" />
+                  <span class="absolute inset-y-0 right-2.5 flex items-center text-xs font-semibold text-slate-400 pointer-events-none">%</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 比例視覺進度條 -->
+            <div class="space-y-1">
+              <div class="w-full h-2 rounded-full bg-emerald-200 overflow-hidden flex">
+                <div id="ratioBarStock" class="h-full bg-blue-600 transition-all duration-200" style="width: 50%"></div>
+              </div>
+              <div class="flex justify-between text-[11px] font-mono text-slate-500">
+                <span id="ratioBarStockLabel">股票 50%</span>
+                <span id="ratioBarCashLabel">防禦現金 50%</span>
+              </div>
+            </div>
+          </div>
+
           <!-- 防禦現金部位 -->
           <div class="sm:col-span-2">
             <label for="cash" class="block text-xs font-semibold text-slate-600 mb-1.5 uppercase tracking-wider">
@@ -129,7 +175,7 @@
                 以總資金 100 萬扣除持股推算
               </button>
               <button type="button" id="btnSyncRatio" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition">
-                依目標股現比同步等值現金
+                依 50:50 同步防禦現金
               </button>
             </div>
           </div>
@@ -147,26 +193,22 @@
           </div>
         </div>
 
-        <!-- 進階設定 -->
+        <!-- 進階設定（手續費折數與證交稅） -->
         <details class="pt-3 border-t border-slate-100 group">
           <summary class="cursor-pointer text-xs font-semibold text-slate-500 hover:text-slate-800 select-none flex items-center justify-between">
-            <span>進階設定（目標比例、券商手續費折數、證交稅）</span>
+            <span>交易費用設定（券商手續費折數、證交稅率）</span>
             <span class="text-[11px] text-slate-400 group-open:rotate-180 transition-transform">▼</span>
           </summary>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 pt-1">
             <div>
-              <label for="targetRatio" class="block text-xs font-semibold text-slate-600 mb-1">目標股票比例 (%)</label>
-              <input type="number" id="targetRatio" step="1" min="10" max="90" class="w-full px-3 py-2 text-sm font-semibold font-mono border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none bg-white" />
-            </div>
-            <div>
               <label for="feeDiscount" class="block text-xs font-semibold text-slate-600 mb-1">手續費折數 (如 2.8 折)</label>
               <input type="number" id="feeDiscount" step="0.1" min="0" max="10" class="w-full px-3 py-2 text-sm font-semibold font-mono border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none bg-white" />
             </div>
-            <div class="sm:col-span-2">
+            <div>
               <label for="taxRate" class="block text-xs font-semibold text-slate-600 mb-1">賣出證交稅率</label>
               <select id="taxRate" class="w-full px-3 py-2 text-sm font-medium border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none bg-white">
-                <option value="0.001">0.1%（ETF 適用，如 00985L / 00631L）</option>
-                <option value="0.003">0.3%（一般台股個股適用）</option>
+                <option value="0.001">0.1%（ETF 適用）</option>
+                <option value="0.003">0.3%（一般台股個股）</option>
               </select>
             </div>
           </div>
@@ -191,6 +233,7 @@
                 <h2 class="text-lg font-bold text-slate-100">2. 該價位再平衡預估結果</h2>
               </div>
               <div class="flex flex-wrap items-center gap-2">
+                <span id="targetRatioHeroBadge" class="text-xs font-mono font-semibold px-2.5 py-1 rounded-full bg-slate-800 text-amber-300 border border-amber-400/30">目標 50:50</span>
                 <span id="actionBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-600/50">試算中</span>
                 <span id="deviationBadge" class="text-xs font-mono font-semibold px-2.5 py-1 rounded-full bg-slate-800 text-blue-300 border border-blue-400/30">偏離度 --</span>
               </div>
@@ -234,7 +277,7 @@
               </div>
               <div id="exactMetrics" class="space-y-1.5 text-xs text-slate-600"></div>
             </div>
-            <button type="button" id="btnApplyExact" class="w-full py-2.5 px-3 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-xs transition disabled:opacity-40 disabled:cursor-not-allowed">
+            <button type="button" id="btnApplyExact" class="w-full py-2.5 px-3 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition disabled:opacity-40 disabled:cursor-not-allowed">
               記錄並套用此結果
             </button>
           </div>
@@ -287,7 +330,7 @@
             <span class="w-2 h-4 bg-blue-600 rounded-full mr-2"></span>
             3. 常見比例偏離門檻速查表
           </h2>
-          <p class="text-xs text-slate-500 mt-0.5">點擊任一列即可將該觸發價位直接帶入上方試算</p>
+          <p id="thresholdSubtitle" class="text-xs text-slate-500 mt-0.5">以目標股現比 50% : 50% 計算，點擊任一列即可將該觸發價位直接帶入上方試算</p>
         </div>
         <span class="text-xs px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 font-medium border border-blue-100">點擊可快速帶入</span>
       </div>
@@ -317,7 +360,7 @@
             <span class="w-2 h-4 bg-blue-600 rounded-full mr-2"></span>
             4. 本機再平衡紀錄與跨裝置備份
           </h2>
-          <p class="text-xs text-slate-500 mt-0.5">備份檔包含目前持股參數、防禦現金、手續費設定與全部歷史紀錄，可供手機與電腦同步還原</p>
+          <p class="text-xs text-slate-500 mt-0.5">備份檔包含目前持股參數、自訂股現比、防禦現金、手續費設定與全部歷史紀錄，可供手機與電腦同步還原</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
@@ -377,11 +420,18 @@
       cash: document.getElementById('cash'),
       targetPrice: document.getElementById('targetPrice'),
       targetRatio: document.getElementById('targetRatio'),
+      targetCashRatio: document.getElementById('targetCashRatio'),
+      ratioStyleBadge: document.getElementById('ratioStyleBadge'),
+      ratioBarStock: document.getElementById('ratioBarStock'),
+      ratioBarStockLabel: document.getElementById('ratioBarStockLabel'),
+      ratioBarCashLabel: document.getElementById('ratioBarCashLabel'),
+      ratioPresetButtons: document.querySelectorAll('.ratio-preset'),
       feeDiscount: document.getElementById('feeDiscount'),
       taxRate: document.getElementById('taxRate'),
       saveStatus: document.getElementById('saveStatus'),
       priceChangeHint: document.getElementById('priceChangeHint'),
       initialSummary: document.getElementById('initialSummary'),
+      targetRatioHeroBadge: document.getElementById('targetRatioHeroBadge'),
       actionBadge: document.getElementById('actionBadge'),
       deviationBadge: document.getElementById('deviationBadge'),
       bannerTag: document.getElementById('bannerTag'),
@@ -395,6 +445,7 @@
       exactMetrics: document.getElementById('exactMetrics'),
       lotMetrics: document.getElementById('lotMetrics'),
       compareBody: document.getElementById('compareBody'),
+      thresholdSubtitle: document.getElementById('thresholdSubtitle'),
       thresholdBody: document.getElementById('thresholdBody'),
       historyWrap: document.getElementById('historyWrap'),
       btnSync1M: document.getElementById('btnSync1M'),
@@ -420,6 +471,10 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+    }
+
+    function fmtNum(n) {
+      return Number(Number(n).toFixed(1));
     }
 
     function fmtMoney(n) {
@@ -474,7 +529,8 @@
               shares: Math.round(num(item.shares, 0, 0)),
               cashFlow: Math.round(num(item.cashFlow, 0, 0)),
               postShares: Math.round(num(item.postShares, 0, 0)),
-              postCash: Math.round(num(item.postCash, 0, 0))
+              postCash: Math.round(num(item.postCash, 0, 0)),
+              targetRatio: Number.isFinite(Number(item.targetRatio)) ? num(item.targetRatio, 50, 5, 95) : null
             }))
         : [];
 
@@ -488,7 +544,7 @@
         oddShares: Math.floor(num(rawObj.oddShares, DEFAULTS.oddShares, 0, 999)),
         cash: Math.round(num(rawObj.cash, DEFAULTS.cash, 0)),
         targetPrice: num(rawObj.targetPrice, DEFAULTS.targetPrice, 0),
-        targetRatio: num(rawObj.targetRatio, DEFAULTS.targetRatio, 10, 90),
+        targetRatio: fmtNum(num(rawObj.targetRatio, DEFAULTS.targetRatio, 5, 95)),
         feeDiscount: num(rawObj.feeDiscount, DEFAULTS.feeDiscount, 0, 10),
         taxRate: allowedTax.includes(parsedTax) ? parsedTax : DEFAULTS.taxRate,
         history: validHistory
@@ -516,6 +572,52 @@
       }
     }
 
+    function updateRatioVisuals() {
+      const stockR = fmtNum(state.targetRatio);
+      const cashR = fmtNum(100 - stockR);
+
+      // 風格標籤
+      let styleLabel = `自訂配置 ${stockR}:${cashR}`;
+      let badgeCls = 'bg-blue-100 text-blue-700';
+      if (stockR <= 35) {
+        styleLabel = `保守防禦 ${stockR}:${cashR}`;
+        badgeCls = 'bg-emerald-100 text-emerald-700';
+      } else if (stockR < 50) {
+        styleLabel = `穩健防禦 ${stockR}:${cashR}`;
+        badgeCls = 'bg-teal-100 text-teal-700';
+      } else if (stockR === 50) {
+        styleLabel = `經典平衡 50:50`;
+        badgeCls = 'bg-blue-100 text-blue-700';
+      } else if (stockR <= 65) {
+        styleLabel = `積極成長 ${stockR}:${cashR}`;
+        badgeCls = 'bg-amber-100 text-amber-700';
+      } else {
+        styleLabel = `高曝險進取 ${stockR}:${cashR}`;
+        badgeCls = 'bg-rose-100 text-rose-700';
+      }
+
+      el.ratioStyleBadge.textContent = styleLabel;
+      el.ratioStyleBadge.className = `text-[11px] font-semibold px-2 py-0.5 rounded-full ${badgeCls}`;
+
+      // 進度條與文字
+      el.ratioBarStock.style.width = `${stockR}%`;
+      el.ratioBarStockLabel.textContent = `股票 ${stockR}%`;
+      el.ratioBarCashLabel.textContent = `防禦現金 ${cashR}%`;
+
+      // 同步防禦現金按鈕文字
+      el.btnSyncRatio.textContent = `依 ${stockR}:${cashR} 同步防禦現金`;
+
+      // 快捷按鈕高亮
+      el.ratioPresetButtons.forEach(btn => {
+        const val = Number(btn.dataset.ratio);
+        if (Math.abs(val - stockR) < 0.01) {
+          btn.className = 'ratio-preset py-1.5 text-xs font-bold rounded-lg border border-slate-900 bg-slate-900 text-white shadow-sm transition';
+        } else {
+          btn.className = 'ratio-preset py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition';
+        }
+      });
+    }
+
     function syncInputsFromState() {
       el.symbol.value = state.symbol;
       el.basePrice.value = state.basePrice;
@@ -523,9 +625,11 @@
       el.oddShares.value = state.oddShares;
       el.cash.value = state.cash;
       el.targetPrice.value = state.targetPrice;
-      el.targetRatio.value = state.targetRatio;
+      el.targetRatio.value = fmtNum(state.targetRatio);
+      el.targetCashRatio.value = fmtNum(100 - state.targetRatio);
       el.feeDiscount.value = state.feeDiscount;
       el.taxRate.value = String(state.taxRate);
+      updateRatioVisuals();
     }
 
     function readInputsToState() {
@@ -535,7 +639,6 @@
       state.oddShares = Math.min(999, Math.max(0, Math.floor(parseFloat(el.oddShares.value) || 0)));
       state.cash = Math.max(0, parseFloat(el.cash.value) || 0);
       state.targetPrice = Math.max(0, parseFloat(el.targetPrice.value) || 0);
-      state.targetRatio = Math.min(90, Math.max(10, parseFloat(el.targetRatio.value) || 50));
       state.feeDiscount = Math.min(10, Math.max(0, parseFloat(el.feeDiscount.value) || 0));
       state.taxRate = parseFloat(el.taxRate.value) || 0.001;
     }
@@ -606,10 +709,17 @@
     }
 
     function render() {
+      updateRatioVisuals();
+
+      const stockR = fmtNum(state.targetRatio);
+      const cashR = fmtNum(100 - stockR);
       const totalShares = state.lots * 1000 + state.oddShares;
       const baseStockVal = totalShares * state.basePrice;
       const baseTotal = baseStockVal + state.cash;
       const baseRatio = baseTotal > 0 ? (baseStockVal / baseTotal) * 100 : 0;
+
+      el.targetRatioHeroBadge.textContent = `目標 ${stockR}:${cashR}`;
+      el.thresholdSubtitle.textContent = `以目標股現比 ${stockR}% : ${cashR}% 計算，點擊任一列即可將該觸發價位直接帶入上方試算`;
 
       el.initialSummary.innerHTML = `
         <strong class="text-slate-800">目前基準狀態：</strong>
@@ -649,11 +759,11 @@
 
       el.planGrid.style.display = 'grid';
 
-      const targetR = state.targetRatio / 100;
+      const targetR = stockR / 100;
       const stockValAtTarget = totalShares * state.targetPrice;
       const totalAtTarget = stockValAtTarget + state.cash;
       const ratioAtTarget = totalAtTarget > 0 ? (stockValAtTarget / totalAtTarget) * 100 : 0;
-      const deviation = ratioAtTarget - state.targetRatio;
+      const deviation = ratioAtTarget - stockR;
 
       el.deviationBadge.textContent = `偏離度：${deviation >= 0 ? '+' : ''}${deviation.toFixed(2)}%`;
 
@@ -683,26 +793,26 @@
 
       // 更新深色看板
       if (action === 'buy') {
-        el.actionBadge.textContent = '下跌加碼買進';
+        el.actionBadge.textContent = '加碼買進';
         el.actionBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-950/90 text-emerald-300 border border-emerald-500/40';
         el.bannerTag.textContent = '需從防禦現金撥出至交割戶（精準版含預估手續費）';
         el.bannerAmount.textContent = `應準備 ${fmtMoney(exactPlan.netCashFlow)}`;
         el.bannerAmount.className = 'text-4xl sm:text-5xl font-extrabold tracking-tight font-mono text-emerald-400';
-        el.bannerSub.innerHTML = `在 <strong class="text-white font-mono">${fmtPrice(state.targetPrice)}</strong> 時，股現比降為 <strong class="text-amber-300 font-mono">${ratioAtTarget.toFixed(1)}% : ${(100 - ratioAtTarget).toFixed(1)}%</strong>。需買進 <strong class="text-white font-mono">${fmtShares(exactPlan.tradeShares)}</strong>（含手續費 ${fmtMoney(exactPlan.fee)}）以恢復 ${state.targetRatio}:${100 - state.targetRatio}。`;
+        el.bannerSub.innerHTML = `在 <strong class="text-white font-mono">${fmtPrice(state.targetPrice)}</strong> 時，股現比為 <strong class="text-amber-300 font-mono">${ratioAtTarget.toFixed(1)}% : ${(100 - ratioAtTarget).toFixed(1)}%</strong>。需買進 <strong class="text-white font-mono">${fmtShares(exactPlan.tradeShares)}</strong>（含手續費 ${fmtMoney(exactPlan.fee)}）以調整回目標 <strong class="text-white font-mono">${stockR}:${cashR}</strong>。`;
       } else if (action === 'sell') {
-        el.actionBadge.textContent = '上漲減碼變現';
+        el.actionBadge.textContent = '減碼變現';
         el.actionBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-950/90 text-rose-300 border border-rose-500/40';
-        el.bannerTag.textContent = '獲利了結轉回防禦現金（精準版已扣除費稅）';
+        el.bannerTag.textContent = '賣出部分持股轉回防禦現金（精準版已扣除費稅）';
         el.bannerAmount.textContent = `預計收回 ${fmtMoney(exactPlan.netCashFlow)}`;
         el.bannerAmount.className = 'text-4xl sm:text-5xl font-extrabold tracking-tight font-mono text-rose-400';
-        el.bannerSub.innerHTML = `在 <strong class="text-white font-mono">${fmtPrice(state.targetPrice)}</strong> 時，股現比升為 <strong class="text-amber-300 font-mono">${ratioAtTarget.toFixed(1)}% : ${(100 - ratioAtTarget).toFixed(1)}%</strong>。應賣出 <strong class="text-white font-mono">${fmtShares(exactPlan.tradeShares)}</strong>（已扣費稅 ${fmtMoney(exactPlan.fee + exactPlan.tax)}）鎖住獲利。`;
+        el.bannerSub.innerHTML = `在 <strong class="text-white font-mono">${fmtPrice(state.targetPrice)}</strong> 時，股現比為 <strong class="text-amber-300 font-mono">${ratioAtTarget.toFixed(1)}% : ${(100 - ratioAtTarget).toFixed(1)}%</strong>。應賣出 <strong class="text-white font-mono">${fmtShares(exactPlan.tradeShares)}</strong>（已扣費稅 ${fmtMoney(exactPlan.fee + exactPlan.tax)}）以調整回目標 <strong class="text-white font-mono">${stockR}:${cashR}</strong>。`;
       } else {
         el.actionBadge.textContent = '比例符合目標';
         el.actionBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-800 text-slate-200 border border-slate-600/50';
         el.bannerTag.textContent = '目前無需執行再平衡';
         el.bannerAmount.textContent = '無需調整';
         el.bannerAmount.className = 'text-4xl sm:text-5xl font-extrabold tracking-tight font-mono text-white';
-        el.bannerSub.textContent = `在 ${fmtPrice(state.targetPrice)} 時股現比已接近 ${state.targetRatio}:${100 - state.targetRatio}，不需要執行買賣。`;
+        el.bannerSub.textContent = `在 ${fmtPrice(state.targetPrice)} 時股現比已接近目標 ${stockR}:${cashR}，不需要執行買賣。`;
       }
 
       el.heroStockVal.textContent = fmtMoney(stockValAtTarget);
@@ -739,7 +849,7 @@
           <td class="py-2.5 px-4 text-right font-mono text-slate-800">${fmtMoney(exactPlan.postTotal)}</td>
         </tr>
         <tr class="bg-blue-50/40 hover:bg-blue-50/70">
-          <td class="py-2.5 px-4 text-slate-800 font-bold">股現比</td>
+          <td class="py-2.5 px-4 text-slate-800 font-bold">股現比（目標 ${stockR}:${cashR}）</td>
           <td class="py-2.5 px-4 text-right font-mono text-slate-600">${ratioAtTarget.toFixed(1)}% : ${(100 - ratioAtTarget).toFixed(1)}%</td>
           <td class="py-2.5 px-4 text-right font-mono font-bold text-blue-700">${exactPlan.postRatio.toFixed(1)}% : ${(100 - exactPlan.postRatio).toFixed(1)}%</td>
         </tr>
@@ -749,8 +859,8 @@
       const steps = [-15, -10, -5, 5, 10, 15];
       let rowsHtml = '';
       steps.forEach(dev => {
-        const rPct = state.targetRatio + dev;
-        if (rPct <= 5 || rPct >= 95) return;
+        const rPct = fmtNum(stockR + dev);
+        if (rPct <= 2 || rPct >= 98) return;
         const rDec = rPct / 100;
         const triggerVal = state.cash * (rDec / (1 - rDec));
         const triggerPrice = triggerVal / totalShares;
@@ -771,7 +881,7 @@
           <tr class="clickable-row cursor-pointer transition-colors ${rowCls}" data-price="${triggerPrice.toFixed(2)}">
             <td class="py-3 px-4 font-sans">
               <strong class="text-slate-900">偏離 ${dev > 0 ? '+' : ''}${dev}%</strong>
-              <span class="text-slate-500 ml-1">(${rPct}:${100 - rPct})</span>
+              <span class="text-slate-500 ml-1">(${rPct}:${fmtNum(100 - rPct)})</span>
             </td>
             <td class="py-3 px-4 text-right font-bold text-slate-900">${triggerPrice.toFixed(2)} 元</td>
             <td class="py-3 px-4 text-right font-bold ${chgPct >= 0 ? 'text-twRed' : 'text-twGreen'}">${chgPct >= 0 ? '+' : ''}${chgPct.toFixed(1)}%</td>
@@ -796,17 +906,23 @@
         return;
       }
 
-      const rows = state.history.map(item => `
-        <tr class="hover:bg-slate-50">
-          <td class="py-2.5 px-4 text-slate-600 font-mono whitespace-nowrap">${escapeHtml(item.date)}</td>
-          <td class="py-2.5 px-4 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(item.symbol)}</td>
-          <td class="py-2.5 px-4 text-right font-mono text-slate-800 whitespace-nowrap">${fmtPrice(item.price)}</td>
-          <td class="py-2.5 px-4 text-right font-bold whitespace-nowrap ${item.action === 'buy' ? 'text-twGreen' : 'text-twRed'}">${item.action === 'buy' ? '買進' : '賣出'} ${fmtShares(item.shares)}</td>
-          <td class="py-2.5 px-4 text-right font-mono text-slate-800 whitespace-nowrap">${fmtMoney(item.cashFlow)}</td>
-          <td class="py-2.5 px-4 text-right font-mono font-semibold text-slate-900 whitespace-nowrap">${fmtShares(item.postShares)}</td>
-          <td class="py-2.5 px-4 text-right font-mono text-slate-700 whitespace-nowrap">${fmtMoney(item.postCash)}</td>
-        </tr>
-      `).join('');
+      const rows = state.history.map(item => {
+        const ratioText = Number.isFinite(Number(item.targetRatio)) && item.targetRatio !== null
+          ? `${fmtNum(item.targetRatio)}:${fmtNum(100 - item.targetRatio)}`
+          : '50:50';
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-4 text-slate-600 font-mono whitespace-nowrap">${escapeHtml(item.date)}</td>
+            <td class="py-2.5 px-4 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(item.symbol)}</td>
+            <td class="py-2.5 px-4 text-center font-mono text-slate-500 whitespace-nowrap">${ratioText}</td>
+            <td class="py-2.5 px-4 text-right font-mono text-slate-800 whitespace-nowrap">${fmtPrice(item.price)}</td>
+            <td class="py-2.5 px-4 text-right font-bold whitespace-nowrap ${item.action === 'buy' ? 'text-twGreen' : 'text-twRed'}">${item.action === 'buy' ? '買進' : '賣出'} ${fmtShares(item.shares)}</td>
+            <td class="py-2.5 px-4 text-right font-mono text-slate-800 whitespace-nowrap">${fmtMoney(item.cashFlow)}</td>
+            <td class="py-2.5 px-4 text-right font-mono font-semibold text-slate-900 whitespace-nowrap">${fmtShares(item.postShares)}</td>
+            <td class="py-2.5 px-4 text-right font-mono text-slate-700 whitespace-nowrap">${fmtMoney(item.postCash)}</td>
+          </tr>
+        `;
+      }).join('');
 
       el.historyWrap.innerHTML = `
         <table class="w-full text-xs text-left border-collapse">
@@ -814,6 +930,7 @@
             <tr>
               <th class="py-2.5 px-4">日期</th>
               <th class="py-2.5 px-4">標的</th>
+              <th class="py-2.5 px-4 text-center">目標比</th>
               <th class="py-2.5 px-4 text-right">執行價位</th>
               <th class="py-2.5 px-4 text-right">交易數量</th>
               <th class="py-2.5 px-4 text-right">交割金額</th>
@@ -828,9 +945,11 @@
 
     function applyPlan(plan) {
       if (!plan || plan.tradeShares === 0) return;
+      const stockR = fmtNum(state.targetRatio);
+      const cashR = fmtNum(100 - stockR);
       const modeText = plan.action === 'buy'
-        ? `確定要套用「在 ${state.targetPrice} 元買進 ${fmtShares(plan.tradeShares)}（投入 ${fmtMoney(plan.netCashFlow)}）」並更新為最新持有部位嗎？`
-        : `確定要套用「在 ${state.targetPrice} 元賣出 ${fmtShares(plan.tradeShares)}（收回 ${fmtMoney(plan.netCashFlow)}）」並更新為最新持有部位嗎？`;
+        ? `確定要依目標 ${stockR}:${cashR} 套用「在 ${state.targetPrice} 元買進 ${fmtShares(plan.tradeShares)}（投入 ${fmtMoney(plan.netCashFlow)}）」並更新為最新持有部位嗎？`
+        : `確定要依目標 ${stockR}:${cashR} 套用「在 ${state.targetPrice} 元賣出 ${fmtShares(plan.tradeShares)}（收回 ${fmtMoney(plan.netCashFlow)}）」並更新為最新持有部位嗎？`;
 
       if (!confirm(modeText)) return;
 
@@ -842,7 +961,8 @@
         shares: plan.tradeShares,
         cashFlow: plan.netCashFlow,
         postShares: plan.postShares,
-        postCash: plan.postCash
+        postCash: plan.postCash,
+        targetRatio: stockR
       });
 
       state.basePrice = state.targetPrice;
@@ -906,7 +1026,8 @@
           }
 
           const imported = sanitizeState(rawData);
-          const msg = `即將還原備份資料並覆蓋目前畫面：\n\n• 標的：${imported.symbol}\n• 持有：${fmtShares(imported.lots * 1000 + imported.oddShares)}\n• 防禦現金：${fmtMoney(imported.cash)}\n• 歷史紀錄：${imported.history.length} 筆\n\n確定要匯入嗎？`;
+          const stockR = fmtNum(imported.targetRatio);
+          const msg = `即將還原備份資料並覆蓋目前畫面：\n\n• 標的：${imported.symbol}\n• 目標股現比：${stockR}:${fmtNum(100 - stockR)}\n• 持有：${fmtShares(imported.lots * 1000 + imported.oddShares)}\n• 防禦現金：${fmtMoney(imported.cash)}\n• 歷史紀錄：${imported.history.length} 筆\n\n確定要匯入嗎？`;
 
           if (!confirm(msg)) return;
 
@@ -922,12 +1043,67 @@
       reader.readAsText(file, 'UTF-8');
     }
 
-    // 事件綁定
-    ['symbol', 'basePrice', 'lots', 'oddShares', 'cash', 'targetPrice', 'targetRatio', 'feeDiscount', 'taxRate'].forEach(key => {
+    // 一般欄位事件綁定
+    ['symbol', 'basePrice', 'lots', 'oddShares', 'cash', 'targetPrice', 'feeDiscount', 'taxRate'].forEach(key => {
       el[key].addEventListener('input', () => {
         readInputsToState();
         saveState();
         render();
+      });
+    });
+
+    // 股現比雙向連動輸入（股票 %）
+    el.targetRatio.addEventListener('input', () => {
+      const val = parseFloat(el.targetRatio.value);
+      if (Number.isFinite(val) && val >= 5 && val <= 95) {
+        state.targetRatio = fmtNum(val);
+        el.targetCashRatio.value = fmtNum(100 - state.targetRatio);
+        saveState();
+        render();
+      }
+    });
+
+    el.targetRatio.addEventListener('blur', () => {
+      const val = parseFloat(el.targetRatio.value);
+      const clamped = Number.isFinite(val) ? Math.min(95, Math.max(5, val)) : 50;
+      state.targetRatio = fmtNum(clamped);
+      el.targetRatio.value = state.targetRatio;
+      el.targetCashRatio.value = fmtNum(100 - state.targetRatio);
+      saveState();
+      render();
+    });
+
+    // 股現比雙向連動輸入（現金 %）
+    el.targetCashRatio.addEventListener('input', () => {
+      const val = parseFloat(el.targetCashRatio.value);
+      if (Number.isFinite(val) && val >= 5 && val <= 95) {
+        state.targetRatio = fmtNum(100 - val);
+        el.targetRatio.value = state.targetRatio;
+        saveState();
+        render();
+      }
+    });
+
+    el.targetCashRatio.addEventListener('blur', () => {
+      const val = parseFloat(el.targetCashRatio.value);
+      const clampedCash = Number.isFinite(val) ? Math.min(95, Math.max(5, val)) : 50;
+      state.targetRatio = fmtNum(100 - clampedCash);
+      el.targetRatio.value = state.targetRatio;
+      el.targetCashRatio.value = fmtNum(100 - state.targetRatio);
+      saveState();
+      render();
+    });
+
+    // 股現比快捷按鈕
+    el.ratioPresetButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const val = Number(btn.dataset.ratio);
+        state.targetRatio = fmtNum(val);
+        el.targetRatio.value = state.targetRatio;
+        el.targetCashRatio.value = fmtNum(100 - state.targetRatio);
+        saveState();
+        render();
+        showToast(`已切換目標股現比為 ${state.targetRatio}:${fmtNum(100 - state.targetRatio)}`);
       });
     });
 
@@ -949,11 +1125,11 @@
       el.cash.value = state.cash;
       saveState();
       render();
-      showToast(`已依 ${state.targetRatio}:${100 - state.targetRatio} 同步防禦現金`);
+      showToast(`已依 ${fmtNum(state.targetRatio)}:${fmtNum(100 - state.targetRatio)} 同步防禦現金`);
     });
 
     el.btnReset.addEventListener('click', () => {
-      if (!confirm('確定要重設欄位為 00985L 預設範例嗎？（歷史紀錄會保留）')) return;
+      if (!confirm('確定要重設欄位為 00985L 預設範例（50:50）嗎？（歷史紀錄會保留）')) return;
       const keepHistory = state.history;
       state = { ...DEFAULTS, history: keepHistory };
       syncInputsFromState();
