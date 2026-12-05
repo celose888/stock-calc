@@ -34,13 +34,13 @@
         <div class="space-y-2">
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-medium text-slate-200">
             <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-            台股與 ETF 專屬試算工具箱
+            個人專屬台股試算工具箱
           </div>
           <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
             Stock Calc 股市計算機
           </h1>
           <p class="text-sm text-slate-300 max-w-xl leading-relaxed">
-            集中管理個人常用的台股試算工具。所有輸入參數與操作紀錄皆儲存在本機瀏覽器，並支援 JSON 跨裝置備份。
+            集中管理台股與 ETF 常用交易試算工具。所有輸入參數與操作紀錄皆儲存在個人瀏覽器本機，並支援 JSON 跨裝置同步備份。
           </p>
         </div>
 
@@ -52,41 +52,37 @@
     </div>
   </header>
 
-  <!-- 主內容區 -->
+  <!-- 主內容：分類篩選與工具卡片區 -->
   <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full flex-1">
-
-    <!-- 分類篩選列 -->
     <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
       <div class="flex flex-wrap items-center gap-2" id="categoryButtons"></div>
-      <span class="text-xs text-slate-400">點選卡片即可開啟對應計算機</span>
+      <span class="text-xs text-slate-400">點選任一卡片即可開啟計算機</span>
     </div>
 
-    <!-- 計算機卡片區 -->
     <div id="toolsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
-      <!-- 由下方 CALCULATORS 清單自動渲染 -->
+      <!-- 由下方 TOOL_LIST 清單自動生成 -->
     </div>
-
   </main>
 
   <!-- 頁腳 -->
   <footer class="bg-white border-t border-slate-200 mt-12 py-5">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
-      <span>所有計算皆在瀏覽器本機執行，不會上傳任何個人資產資料。</span>
+      <span>所有計算皆於瀏覽器本機執行，不會上傳任何個人財務資料。</span>
       <span>GitHub Pages · stock-calc</span>
     </div>
   </footer>
 
   <script>
     // =========================================================================
-    // ★ 工具箱設定清單：未來要新增計算機時，只要在陣列裡複製貼上一段物件即可 ★
+    // ★ 工具設定清單：日後新增計算機，只要在下方陣列複製貼上一段物件即可 ★
     //
     // 可選配色 theme：'rose' | 'blue' | 'emerald' | 'amber' | 'violet' | 'slate'
     // =========================================================================
-    const CALCULATORS = [
+    const TOOL_LIST = [
       {
         title: '台股損益兩平計算機',
         subtitle: '股票 & ETF 交易成本與檔位試算',
-        description: '計算含券商手續費折數、最低手續費、ETF 0.1% 優惠稅率與當沖減半後的撮合損益兩平賣出價，附周邊檔位梯形試算表。',
+        description: '計算含手續費折數、券商最低手續費、ETF 0.1% 優惠稅率與現股當沖減半後的撮合損益兩平賣出價，附周邊檔位梯形試算表。',
         href: './breakeven.html',
         category: '交易成本',
         badge: '平',
@@ -102,32 +98,34 @@
       },
       {
         title: '槓桿投資法｜再平衡資金試算機',
-        subtitle: '50:50 股現比與交割現金預估',
-        description: '依大仁哥槓桿投資法比例原則，輸入目標再平衡價位即可預估需準備的交割現金、精準零股／整張買賣數與偏離門檻速查表。',
+        subtitle: '自訂股現比（預設 50:50）與交割現金預估',
+        description: '依大仁哥槓桿投資法原則，可自由調整目標股現比（如 50:50、40:60），輸入目標再平衡價位即可預估交割現金、買賣股數與偏離門檻速查表。',
         href: './rebalance.html',
         category: '資產配置',
         badge: '衡',
         theme: 'blue',
-        tags: ['50:50 再平衡', '交割現金預估', '操作紀錄'],
+        tags: ['自訂股現比', '交割現金預估', '操作紀錄'],
         storageKey: 'leverage_rebalance_calc_v1',
         getSavedSummary: (data) => {
           if (!data || !data.symbol) return '';
           const lots = Number(data.lots || 0);
           const odd = Number(data.oddShares || 0);
           const qtyText = odd > 0 ? `${lots} 張 ${odd} 股` : `${lots} 張`;
-          return `已記憶部位：${data.symbol} · ${qtyText} · 基準 ${data.basePrice} 元`;
+          const stockR = Number.isFinite(Number(data.targetRatio)) ? Number(Number(data.targetRatio).toFixed(1)) : 50;
+          const cashR = Number((100 - stockR).toFixed(1));
+          return `已記憶：${data.symbol} · ${qtyText} · 目標 ${stockR}:${cashR} · 基準 ${data.basePrice} 元`;
         }
       }
 
       /* -----------------------------------------------------------------------
-       * 【未來新增計算機範本】
-       * 1. 把新做好的 .html 上傳到 stock-calc 資料夾
-       * 2. 複製下方區塊貼到上一組大括號後方（記得補上逗號）並修改文字即可：
+       * 【未來新增第 3 支計算機範本】
+       * 1. 將新檔案（例如 average.html）上傳至 stock-calc 資料夾
+       * 2. 複製下方區塊貼到上一組大括號之後（記得加上開頭的逗號）並修改文字即可：
        *
        * ,{
-       *   title: '台股攤平加碼計算機',
-       *   subtitle: '分批買進新平均成本試算',
-       *   description: '輸入原持股張數與成本、預計加碼價位與張數，立即試算攤平後的新均價與總投入資金。',
+       *   title: '台股攤平加碼平均成本計算機',
+       *   subtitle: '分批買進新均價試算',
+       *   description: '輸入原持股張數與成本、預計加碼價位與張數，立即試算攤平後的新平均成本與總投入資金。',
        *   href: './average.html',
        *   category: '交易成本',
        *   badge: '攤',
@@ -143,35 +141,35 @@
       rose: {
         iconBg: 'from-rose-600 to-amber-500',
         hoverBorder: 'hover:border-rose-300',
-        tagBg: 'bg-rose-50 text-rose-700 border-rose-200/80',
+        tagBg: 'bg-rose-50 text-rose-700 border-rose-200',
         ctaText: 'text-rose-600 group-hover:text-rose-700',
         accentBar: 'bg-rose-500'
       },
       blue: {
         iconBg: 'from-blue-600 to-cyan-500',
         hoverBorder: 'hover:border-blue-300',
-        tagBg: 'bg-blue-50 text-blue-700 border-blue-200/80',
+        tagBg: 'bg-blue-50 text-blue-700 border-blue-200',
         ctaText: 'text-blue-600 group-hover:text-blue-700',
         accentBar: 'bg-blue-500'
       },
       emerald: {
         iconBg: 'from-emerald-600 to-teal-500',
         hoverBorder: 'hover:border-emerald-300',
-        tagBg: 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
+        tagBg: 'bg-emerald-50 text-emerald-700 border-emerald-200',
         ctaText: 'text-emerald-600 group-hover:text-emerald-700',
         accentBar: 'bg-emerald-500'
       },
       amber: {
         iconBg: 'from-amber-500 to-orange-500',
         hoverBorder: 'hover:border-amber-300',
-        tagBg: 'bg-amber-50 text-amber-800 border-amber-200/80',
+        tagBg: 'bg-amber-50 text-amber-800 border-amber-200',
         ctaText: 'text-amber-600 group-hover:text-amber-700',
         accentBar: 'bg-amber-500'
       },
       violet: {
         iconBg: 'from-violet-600 to-indigo-500',
         hoverBorder: 'hover:border-violet-300',
-        tagBg: 'bg-violet-50 text-violet-700 border-violet-200/80',
+        tagBg: 'bg-violet-50 text-violet-700 border-violet-200',
         ctaText: 'text-violet-600 group-hover:text-violet-700',
         accentBar: 'bg-violet-500'
       },
@@ -211,7 +209,7 @@
     }
 
     function renderCategories() {
-      const categories = ['全部', ...new Set(CALCULATORS.map(t => t.category).filter(Boolean))];
+      const categories = ['全部', ...new Set(TOOL_LIST.map(t => t.category).filter(Boolean))];
       const container = document.getElementById('categoryButtons');
 
       container.innerHTML = categories.map(cat => {
@@ -234,8 +232,8 @@
     function renderTools() {
       const grid = document.getElementById('toolsGrid');
       const list = activeCategory === '全部'
-        ? CALCULATORS
-        : CALCULATORS.filter(t => t.category === activeCategory);
+        ? TOOL_LIST
+        : TOOL_LIST.filter(t => t.category === activeCategory);
 
       grid.innerHTML = list.map(tool => {
         const theme = THEMES[tool.theme] || THEMES.blue;
@@ -293,7 +291,7 @@
     }
 
     // 初始化
-    document.getElementById('toolCount').textContent = CALCULATORS.length;
+    document.getElementById('toolCount').textContent = TOOL_LIST.length;
     renderCategories();
     renderTools();
   </script>
