@@ -192,7 +192,7 @@
             </div>
           </div>
 
-          <!-- 交易費用與手續費折數設定（常駐顯示於主面板） -->
+          <!-- 交易費用與手續費折數設定 -->
           <div class="sm:col-span-2 bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">交易費用與手續費折數</span>
@@ -292,8 +292,9 @@
           </div>
         </section>
 
-        <!-- 執行方案雙卡：精準含零股 vs 純整張 -->
+        <!-- 執行方案雙卡：精準含零股 vs 純整張（支援即時調整實際成交張數） -->
         <div id="planGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- 左卡：精準平衡（含零股） -->
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between gap-4">
             <div>
               <div class="flex items-center justify-between mb-3 pb-2.5 border-b border-slate-100">
@@ -303,19 +304,42 @@
               <div id="exactMetrics" class="space-y-1.5 text-xs text-slate-600"></div>
             </div>
             <button type="button" id="btnApplyExact" class="w-full py-2.5 px-3 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition disabled:opacity-40 disabled:cursor-not-allowed">
-              記錄並套用此結果（可微調交割額）
+              記錄並套用此結果（可微調）
             </button>
           </div>
 
+          <!-- 右卡：純整張執行（內建實際成交張數調整器） -->
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between gap-4">
-            <div>
-              <div class="flex items-center justify-between mb-3 pb-2.5 border-b border-slate-100">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between pb-2.5 border-b border-slate-100">
                 <h3 class="text-sm font-bold text-slate-900">純整張執行</h3>
-                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">好下單</span>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200/80">可調實際張數</span>
               </div>
+
+              <!-- 實際成交張數即時微調列 -->
+              <div id="lotAdjustBox" class="bg-slate-50 border border-slate-200/90 rounded-xl p-2.5 space-y-2">
+                <div class="flex items-center justify-between gap-1.5">
+                  <span id="lotAdjustActionLabel" class="text-[11px] font-bold text-slate-700">實際成交張數</span>
+                  <div class="flex items-center gap-1.5">
+                    <span id="lotSuggestedHint" class="text-[11px] font-mono text-slate-500">建議 -- 張</span>
+                    <button type="button" id="btnResetCustomLot" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded bg-white border border-slate-300 text-blue-700 hover:bg-blue-50 transition">
+                      恢復建議
+                    </button>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" id="btnLotMinus" class="w-8 h-8 shrink-0 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-bold text-base flex items-center justify-center transition" aria-label="減少 1 張">−</button>
+                  <div class="relative flex-1">
+                    <input type="number" id="customLotInput" step="1" min="0" class="w-full h-8 pl-2.5 pr-7 text-center text-sm font-extrabold font-mono text-slate-900 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white outline-none transition" />
+                    <span class="absolute inset-y-0 right-2 flex items-center text-[11px] font-semibold text-slate-400 pointer-events-none">張</span>
+                  </div>
+                  <button type="button" id="btnLotPlus" class="w-8 h-8 shrink-0 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-bold text-base flex items-center justify-center transition" aria-label="增加 1 張">＋</button>
+                </div>
+              </div>
+
               <div id="lotMetrics" class="space-y-1.5 text-xs text-slate-600"></div>
             </div>
-            <button type="button" id="btnApplyLot" class="w-full py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 transition disabled:opacity-40 disabled:cursor-not-allowed">
+            <button type="button" id="btnApplyLot" class="w-full py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white shadow-sm transition disabled:opacity-40 disabled:cursor-not-allowed">
               記錄並套用整張結果（可微調交割額）
             </button>
           </div>
@@ -340,7 +364,7 @@
             </table>
           </div>
           <div class="px-5 py-3 bg-slate-50/70 border-t border-slate-100 text-[11px] text-slate-500 leading-relaxed">
-            <strong class="text-slate-700">提醒：</strong>下跌加碼所需的現金是<strong class="text-slate-700">從你原本的「防禦現金」撥出轉入交割戶</strong>，並非額外籌措新資金；點擊「記錄並套用」時可直接依券商實際對帳單微調交割金額，避免剩餘現金累計誤差。
+            <strong class="text-slate-700">提醒：</strong>條件單若只部分成交（例如原本建議 11 張、實際只成交 10 張），可直接在「純整張執行」卡片調整張數後再點「記錄並套用」，也可於確認視窗同步微調實際交割金額，確保下一次試算數據完全精準。
           </div>
         </section>
 
@@ -385,7 +409,7 @@
             <span class="w-2 h-4 bg-blue-600 rounded-full mr-2"></span>
             4. 本機再平衡紀錄與跨裝置備份
           </h2>
-          <p class="text-xs text-slate-500 mt-0.5">每筆紀錄皆可點擊「微調金額」依實際對帳單修正交割金額，並可連動校正剩餘防禦現金</p>
+          <p class="text-xs text-slate-500 mt-0.5">每筆紀錄皆可點擊「微調紀錄」依實際對帳單修正成交張數、價位與交割金額，並連動校正持股與防禦現金</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
@@ -419,14 +443,14 @@
     <option value="群益證券"></option>
   </datalist>
 
-  <!-- Modal 1：確認並套用再平衡（可手動微調實際交割金額） -->
-  <div id="applyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+  <!-- Modal 1：確認並套用再平衡（可微調實際成交張數、零股、成交價與交割金額） -->
+  <div id="applyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
     <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[92vh] flex flex-col">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50/70">
         <div class="flex items-center gap-2 min-w-0">
           <h3 class="text-base font-bold text-slate-900 truncate">確認並記錄本次再平衡</h3>
           <span id="applyModalBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">加碼買進</span>
-          <span id="applyModalMode" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-600">精準含零股</span>
+          <span id="applyModalMode" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-600">純整張執行</span>
         </div>
         <button type="button" id="btnCloseApply" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition" aria-label="關閉">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -443,16 +467,37 @@
             <label for="applyBroker" class="block text-xs font-semibold text-slate-600 mb-1">券商／備註 <span class="text-slate-400 font-normal">(選填)</span></label>
             <input type="text" id="applyBroker" list="brokerSuggestions" placeholder="如：凱基證券、元大證券" class="w-full px-3 py-2 text-sm font-semibold text-slate-900 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none bg-white" />
           </div>
-          <div>
+          <div class="sm:col-span-2">
             <label for="applyPrice" class="block text-xs font-semibold text-slate-600 mb-1">實際成交價 (元)</label>
             <input type="number" id="applyPrice" step="0.01" min="0.01" class="w-full px-3 py-2 text-sm font-mono font-bold text-slate-900 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none bg-white" />
           </div>
-          <div>
-            <div class="flex items-center justify-between mb-1">
-              <label for="applyShares" class="text-xs font-semibold text-slate-600">實際成交股數 (股)</label>
-              <span id="applySharesHint" class="text-[11px] font-mono text-slate-500">--</span>
+
+          <!-- 實際成交張數 ＋ 零股雙欄 -->
+          <div class="sm:col-span-2 bg-blue-50/60 border border-blue-200/80 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-blue-900">實際成交數量（可依條件單成交狀況調整）</span>
+              <span id="applyTotalSharesHint" class="text-[11px] font-mono font-bold text-blue-700">--</span>
             </div>
-            <input type="number" id="applyShares" step="1" min="1" class="w-full px-3 py-2 text-sm font-mono font-bold text-slate-900 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none bg-white" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label for="applyLots" class="block text-[11px] font-semibold text-slate-600 mb-1">實際成交張數 (1張=1000股)</label>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" id="btnApplyLotMinus" class="w-9 h-9 shrink-0 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-bold text-base flex items-center justify-center transition">−</button>
+                  <div class="relative flex-1">
+                    <input type="number" id="applyLots" step="1" min="0" class="w-full h-9 pl-2.5 pr-7 text-center text-sm font-extrabold font-mono text-slate-900 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white outline-none" />
+                    <span class="absolute inset-y-0 right-2 flex items-center text-[11px] font-semibold text-slate-400 pointer-events-none">張</span>
+                  </div>
+                  <button type="button" id="btnApplyLotPlus" class="w-9 h-9 shrink-0 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-bold text-base flex items-center justify-center transition">＋</button>
+                </div>
+              </div>
+              <div>
+                <label for="applyOddShares" class="block text-[11px] font-semibold text-slate-600 mb-1">零股股數 (0～999 股)</label>
+                <div class="relative">
+                  <input type="number" id="applyOddShares" step="1" min="0" max="999" class="w-full h-9 pl-3 pr-7 text-sm font-bold font-mono text-slate-900 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white outline-none" />
+                  <span class="absolute inset-y-0 right-2.5 flex items-center text-[11px] font-semibold text-slate-400 pointer-events-none">股</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -512,11 +557,11 @@
     </div>
   </div>
 
-  <!-- Modal 2：微調歷史紀錄的實際交割金額 -->
-  <div id="editHistoryModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[92vh] flex flex-col">
+  <!-- Modal 2：微調歷史紀錄（張數、零股、成交價、實際交割金額） -->
+  <div id="editHistoryModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[92vh] flex flex-col">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50/70">
-        <h3 class="text-base font-bold text-slate-900">微調紀錄實際交割金額</h3>
+        <h3 class="text-base font-bold text-slate-900">微調歷史再平衡紀錄</h3>
         <button type="button" id="btnCloseEdit" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition" aria-label="關閉">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
@@ -526,9 +571,43 @@
         <!-- 該筆紀錄摘要 -->
         <div id="editRecordMeta" class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-700 space-y-1"></div>
 
-        <div>
-          <label for="editBroker" class="block text-xs font-semibold text-slate-600 mb-1">券商／備註 <span class="text-slate-400 font-normal">(選填)</span></label>
-          <input type="text" id="editBroker" list="brokerSuggestions" placeholder="如：凱基證券、元大證券" class="w-full px-3 py-2 text-sm font-semibold text-slate-900 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none bg-white" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="editBroker" class="block text-xs font-semibold text-slate-600 mb-1">券商／備註 <span class="text-slate-400 font-normal">(選填)</span></label>
+            <input type="text" id="editBroker" list="brokerSuggestions" placeholder="如：凱基證券、元大證券" class="w-full px-3 py-2 text-sm font-semibold text-slate-900 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none bg-white" />
+          </div>
+          <div>
+            <label for="editPrice" class="block text-xs font-semibold text-slate-600 mb-1">實際成交價 (元)</label>
+            <input type="number" id="editPrice" step="0.01" min="0.01" class="w-full px-3 py-2 text-sm font-mono font-bold text-slate-900 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none bg-white" />
+          </div>
+        </div>
+
+        <!-- 修正成交張數與零股 -->
+        <div class="bg-blue-50/60 border border-blue-200/80 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-blue-900">修正實際成交數量</span>
+            <span id="editTotalSharesHint" class="text-[11px] font-mono font-bold text-blue-700">--</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label for="editLots" class="block text-[11px] font-semibold text-slate-600 mb-1">實際成交張數</label>
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="btnEditLotMinus" class="w-9 h-9 shrink-0 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-bold text-base flex items-center justify-center transition">−</button>
+                <div class="relative flex-1">
+                  <input type="number" id="editLots" step="1" min="0" class="w-full h-9 pl-2.5 pr-7 text-center text-sm font-extrabold font-mono text-slate-900 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white outline-none" />
+                  <span class="absolute inset-y-0 right-2 flex items-center text-[11px] font-semibold text-slate-400 pointer-events-none">張</span>
+                </div>
+                <button type="button" id="btnEditLotPlus" class="w-9 h-9 shrink-0 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-bold text-base flex items-center justify-center transition">＋</button>
+              </div>
+            </div>
+            <div>
+              <label for="editOddShares" class="block text-[11px] font-semibold text-slate-600 mb-1">零股股數 (0～999 股)</label>
+              <div class="relative">
+                <input type="number" id="editOddShares" step="1" min="0" max="999" class="w-full h-9 pl-3 pr-7 text-sm font-bold font-mono text-slate-900 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white outline-none" />
+                <span class="absolute inset-y-0 right-2.5 flex items-center text-[11px] font-semibold text-slate-400 pointer-events-none">股</span>
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- 金額對照與輸入 -->
@@ -538,10 +617,10 @@
             <span id="editOldCashFlow" class="font-mono font-bold text-slate-800">--</span>
           </div>
           <div id="editEstCashFlowRow" class="flex justify-between items-center text-xs text-slate-600">
-            <span>原系統試算金額</span>
+            <span>依目前數量試算交割額</span>
             <div class="flex items-center gap-2">
               <span id="editEstCashFlow" class="font-mono font-semibold text-slate-700">--</span>
-              <button type="button" id="btnResetEditCashFlow" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-white border border-slate-300 text-slate-600 hover:bg-slate-100 transition">還原試算</button>
+              <button type="button" id="btnResetEditCashFlow" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-white border border-slate-300 text-slate-600 hover:bg-slate-100 transition">套用試算</button>
             </div>
           </div>
 
@@ -552,27 +631,37 @@
               <input type="number" id="editCashFlow" step="1" min="0" class="block w-full pl-12 pr-3.5 py-2.5 text-slate-900 text-lg font-extrabold font-mono border border-amber-300 rounded-xl focus:ring-2 focus:ring-amber-500 bg-white outline-none transition" />
             </div>
           </div>
-          <div id="editCashDeltaHint" class="text-xs font-mono font-bold text-slate-600">金額無變動</div>
+          <div id="editCashDeltaHint" class="text-xs font-mono font-bold text-slate-600">無變動</div>
         </div>
 
         <!-- 連動修正選項 -->
         <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer select-none">
           <input type="checkbox" id="editCascadeCash" checked class="mt-0.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
           <span class="text-xs text-slate-700 leading-relaxed">
-            <strong class="text-slate-900">同步連動修正後續現金餘額</strong><br />
-            自動將本次差額反映到「此筆及之後的所有紀錄執行後現金」與上方「目前防禦現金部位」。
+            <strong class="text-slate-900">同步連動修正後續紀錄與目前部位</strong><br />
+            自動將張數與交割金額差額反映到「此筆及之後的紀錄」與上方「目前持有張數／防禦現金」。
           </span>
         </label>
 
         <!-- 修正預覽 -->
         <div class="bg-slate-900 text-white rounded-xl p-3 text-xs space-y-1.5">
           <div class="flex justify-between">
+            <span class="text-slate-400">此筆執行後總股數</span>
+            <span id="editPreviewRecordShares" class="font-mono font-bold text-white">--</span>
+          </div>
+          <div class="flex justify-between">
             <span class="text-slate-400">此筆執行後現金</span>
             <span id="editPreviewRecordCash" class="font-mono font-bold text-emerald-300">--</span>
           </div>
-          <div id="editPreviewCurrentCashWrap" class="flex justify-between">
-            <span class="text-slate-400">目前防禦現金部位</span>
-            <span id="editPreviewCurrentCash" class="font-mono font-bold text-amber-300">--</span>
+          <div id="editPreviewCurrentWrap" class="pt-1.5 mt-1.5 border-t border-slate-700/80 space-y-1.5">
+            <div class="flex justify-between">
+              <span class="text-slate-400">目前持有部位</span>
+              <span id="editPreviewCurrentShares" class="font-mono font-bold text-sky-300">--</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400">目前防禦現金部位</span>
+              <span id="editPreviewCurrentCash" class="font-mono font-bold text-amber-300">--</span>
+            </div>
           </div>
         </div>
       </div>
@@ -592,7 +681,7 @@
   <!-- 頁腳 -->
   <footer class="bg-white border-t border-slate-200 mt-10 py-4">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs text-slate-400">
-      所有試算與紀錄皆儲存於個人瀏覽器本機。手續費與證交稅採現行台股規則估算（小數無條件捨去），實際交割金額可於套用或歷史紀錄中直接微調。
+      所有試算與紀錄皆儲存於個人瀏覽器本機。手續費與證交稅採現行台股規則估算（小數無條件捨去），實際成交張數與交割金額皆可直接微調。
     </div>
   </footer>
 
@@ -600,7 +689,7 @@
     const STORAGE_KEY = 'leverage_rebalance_calc_v1';
 
     const DEFAULTS = {
-      symbol: '00985L',
+      symbol: '00685L',
       basePrice: 9.40,
       lots: 53,
       oddShares: 0,
@@ -648,6 +737,13 @@
       planGrid: document.getElementById('planGrid'),
       exactMetrics: document.getElementById('exactMetrics'),
       lotMetrics: document.getElementById('lotMetrics'),
+      lotAdjustBox: document.getElementById('lotAdjustBox'),
+      lotAdjustActionLabel: document.getElementById('lotAdjustActionLabel'),
+      lotSuggestedHint: document.getElementById('lotSuggestedHint'),
+      btnResetCustomLot: document.getElementById('btnResetCustomLot'),
+      btnLotMinus: document.getElementById('btnLotMinus'),
+      customLotInput: document.getElementById('customLotInput'),
+      btnLotPlus: document.getElementById('btnLotPlus'),
       compareBody: document.getElementById('compareBody'),
       thresholdSubtitle: document.getElementById('thresholdSubtitle'),
       thresholdBody: document.getElementById('thresholdBody'),
@@ -670,8 +766,11 @@
       applyDate: document.getElementById('applyDate'),
       applyBroker: document.getElementById('applyBroker'),
       applyPrice: document.getElementById('applyPrice'),
-      applyShares: document.getElementById('applyShares'),
-      applySharesHint: document.getElementById('applySharesHint'),
+      btnApplyLotMinus: document.getElementById('btnApplyLotMinus'),
+      applyLots: document.getElementById('applyLots'),
+      btnApplyLotPlus: document.getElementById('btnApplyLotPlus'),
+      applyOddShares: document.getElementById('applyOddShares'),
+      applyTotalSharesHint: document.getElementById('applyTotalSharesHint'),
       applyGrossAmount: document.getElementById('applyGrossAmount'),
       applyFeeTaxLabel: document.getElementById('applyFeeTaxLabel'),
       applyFeeTax: document.getElementById('applyFeeTax'),
@@ -691,6 +790,12 @@
       editHistoryModal: document.getElementById('editHistoryModal'),
       editRecordMeta: document.getElementById('editRecordMeta'),
       editBroker: document.getElementById('editBroker'),
+      editPrice: document.getElementById('editPrice'),
+      btnEditLotMinus: document.getElementById('btnEditLotMinus'),
+      editLots: document.getElementById('editLots'),
+      btnEditLotPlus: document.getElementById('btnEditLotPlus'),
+      editOddShares: document.getElementById('editOddShares'),
+      editTotalSharesHint: document.getElementById('editTotalSharesHint'),
       editOldCashFlow: document.getElementById('editOldCashFlow'),
       editEstCashFlowRow: document.getElementById('editEstCashFlowRow'),
       editEstCashFlow: document.getElementById('editEstCashFlow'),
@@ -698,8 +803,10 @@
       editCashFlow: document.getElementById('editCashFlow'),
       editCashDeltaHint: document.getElementById('editCashDeltaHint'),
       editCascadeCash: document.getElementById('editCascadeCash'),
+      editPreviewRecordShares: document.getElementById('editPreviewRecordShares'),
       editPreviewRecordCash: document.getElementById('editPreviewRecordCash'),
-      editPreviewCurrentCashWrap: document.getElementById('editPreviewCurrentCashWrap'),
+      editPreviewCurrentWrap: document.getElementById('editPreviewCurrentWrap'),
+      editPreviewCurrentShares: document.getElementById('editPreviewCurrentShares'),
       editPreviewCurrentCash: document.getElementById('editPreviewCurrentCash'),
       btnCancelEdit: document.getElementById('btnCancelEdit'),
       btnCloseEdit: document.getElementById('btnCloseEdit'),
@@ -709,6 +816,7 @@
     let state = loadState();
     let lastCalc = null;
     let toastTimer = null;
+    let customLotCount = null; // null 表示跟隨系統建議張數；數字表示使用者自訂的實際整張數
     let pendingApplyContext = null; // { action, modeLabel, estCashFlow }
     let editingHistoryIndex = null;
 
@@ -751,11 +859,27 @@
       return `${o} 股`;
     }
 
-    // 手續費計算：公定 0.1425% × 折數，無條件捨去（加入極小值避免 IEEE 754 浮點誤差）
+    function fmtSignedShares(deltaShares) {
+      const r = Math.round(deltaShares);
+      if (r === 0) return '0 股';
+      return `${r > 0 ? '+' : '-'}${fmtShares(Math.abs(r))}`;
+    }
+
+    // 手續費計算：公定 0.1425% × 折數，無條件捨去（加入極小值避免浮點誤差）
     function calcFee(amount, discountFold, minFee = 20) {
       if (amount <= 0 || discountFold <= 0) return 0;
       const rate = 0.001425 * (discountFold / 10);
       return Math.max(minFee, Math.floor(amount * rate + 1e-9));
+    }
+
+    function calcEstimatedCashFlow(action, shares, price, discountFold, taxRate, minFee) {
+      const gross = Math.max(0, Math.round(shares)) * Math.max(0, price);
+      const fee = calcFee(gross, discountFold, minFee);
+      const tax = action === 'sell' ? Math.floor(gross * taxRate + 1e-9) : 0;
+      const net = action === 'buy'
+        ? Math.round(gross + fee)
+        : Math.max(0, Math.round(gross - fee - tax));
+      return { gross, fee, tax, net };
     }
 
     function showToast(msg) {
@@ -932,37 +1056,36 @@
 
     function evaluatePlan(action, sharesToTrade, price, totalShares, cash, discountFold, taxRate, minFee) {
       const tradeShares = Math.max(0, Math.round(sharesToTrade));
-      const grossAmount = tradeShares * price;
-      const fee = calcFee(grossAmount, discountFold, minFee);
-      const tax = action === 'sell' ? Math.floor(grossAmount * taxRate + 1e-9) : 0;
+      const { gross: grossAmount, fee, tax, net } = calcEstimatedCashFlow(action, tradeShares, price, discountFold, taxRate, minFee);
 
       if (action === 'buy') {
-        const cashNeeded = Math.round(grossAmount + fee);
         const postShares = totalShares + tradeShares;
-        const postCash = Math.round(cash - cashNeeded);
+        const postCash = Math.round(cash - net);
         const postStockVal = postShares * price;
         const postTotal = postStockVal + postCash;
         const postRatio = postTotal > 0 ? (postStockVal / postTotal) * 100 : 0;
-        return { action, tradeShares, grossAmount, fee, tax, netCashFlow: cashNeeded, postShares, postCash, postStockVal, postTotal, postRatio };
+        return { action, tradeShares, grossAmount, fee, tax, netCashFlow: net, postShares, postCash, postStockVal, postTotal, postRatio };
       } else {
-        const netProceeds = Math.max(0, Math.round(grossAmount - fee - tax));
         const postShares = Math.max(0, totalShares - tradeShares);
-        const postCash = Math.round(cash + netProceeds);
+        const postCash = Math.round(cash + net);
         const postStockVal = postShares * price;
         const postTotal = postStockVal + postCash;
         const postRatio = postTotal > 0 ? (postStockVal / postTotal) * 100 : 0;
-        return { action, tradeShares, grossAmount, fee, tax, netCashFlow: netProceeds, postShares, postCash, postStockVal, postTotal, postRatio };
+        return { action, tradeShares, grossAmount, fee, tax, netCashFlow: net, postShares, postCash, postStockVal, postTotal, postRatio };
       }
     }
 
-    function renderPlanMetrics(container, plan) {
+    function renderPlanMetrics(container, plan, isCustomLots = false) {
       if (plan.tradeShares === 0) {
-        container.innerHTML = `<div class="py-4 text-center text-slate-400">變動不足 1 單位，無需下單</div>`;
+        container.innerHTML = `<div class="py-4 text-center text-slate-400">成交數量為 0，無需下單</div>`;
         return;
       }
       const isBuy = plan.action === 'buy';
       const accentClass = isBuy ? 'text-twGreen' : 'text-twRed';
       const foldLabel = state.feeDiscount === 10 ? '原價' : `${fmtFold(state.feeDiscount)} 折`;
+      const customBadge = isCustomLots
+        ? `<span class="ml-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">自訂</span>`
+        : '';
       const warningHtml = (isBuy && plan.postCash < 0)
         ? `<div class="flex justify-between items-center pt-1.5 mt-1.5 border-t border-rose-100 text-twRed font-bold"><span>⚠ 防禦現金不足</span><span class="font-mono">缺 ${fmtMoney(-plan.postCash)}</span></div>`
         : '';
@@ -970,7 +1093,7 @@
       container.innerHTML = `
         <div class="flex justify-between items-center py-0.5">
           <span class="text-slate-500">${isBuy ? '買進數量' : '賣出數量'}</span>
-          <strong class="text-slate-900 font-mono">${fmtShares(plan.tradeShares)}</strong>
+          <strong class="text-slate-900 font-mono">${fmtShares(plan.tradeShares)}${customBadge}</strong>
         </div>
         <div class="flex justify-between items-center py-0.5">
           <span class="text-slate-500">預估成交價金</span>
@@ -983,6 +1106,10 @@
         <div class="flex justify-between items-center py-1.5 my-1 px-2.5 rounded-lg ${isBuy ? 'bg-emerald-50/80' : 'bg-rose-50/80'}">
           <strong class="text-slate-800">${isBuy ? '交割應備現金' : '預計入帳現金'}</strong>
           <strong class="font-mono text-sm ${accentClass}">${fmtMoney(plan.netCashFlow)}</strong>
+        </div>
+        <div class="flex justify-between items-center py-0.5">
+          <span class="text-slate-500">執行後總持股</span>
+          <strong class="font-mono text-slate-800">${fmtShares(plan.postShares)}</strong>
         </div>
         <div class="flex justify-between items-center py-0.5">
           <span class="text-slate-500">執行後剩餘現金</span>
@@ -1069,16 +1196,45 @@
           ? Math.min(totalShares, Math.floor(Math.abs(diffAmount) / state.targetPrice))
           : 0;
 
-      const lotShares = action === 'buy'
-        ? Math.round(diffAmount / (state.targetPrice * 1000)) * 1000
+      const maxSellLots = Math.floor(totalShares / 1000);
+      const suggestedLots = action === 'buy'
+        ? Math.round(diffAmount / (state.targetPrice * 1000))
         : action === 'sell'
-          ? Math.min(Math.floor(totalShares / 1000) * 1000, Math.round(Math.abs(diffAmount) / (state.targetPrice * 1000)) * 1000)
+          ? Math.min(maxSellLots, Math.round(Math.abs(diffAmount) / (state.targetPrice * 1000)))
           : 0;
 
+      let effectiveLots = suggestedLots;
+      if (action !== 'hold' && customLotCount !== null) {
+        effectiveLots = Math.max(0, Math.floor(customLotCount));
+        if (action === 'sell') {
+          effectiveLots = Math.min(maxSellLots, effectiveLots);
+        }
+      }
+      const isCustomLots = action !== 'hold' && customLotCount !== null && effectiveLots !== suggestedLots;
+
+      // 更新「純整張執行」張數調整器 UI
+      if (action === 'hold') {
+        el.lotAdjustBox.classList.add('hidden');
+      } else {
+        el.lotAdjustBox.classList.remove('hidden');
+        el.lotAdjustActionLabel.textContent = action === 'buy' ? '實際買進張數' : '實際賣出張數';
+        el.lotSuggestedHint.textContent = isCustomLots
+          ? `建議 ${suggestedLots} 張`
+          : `系統建議 ${suggestedLots} 張`;
+        el.btnResetCustomLot.classList.toggle('hidden', !isCustomLots);
+
+        if (document.activeElement !== el.customLotInput) {
+          el.customLotInput.value = effectiveLots;
+        }
+        el.btnLotMinus.disabled = effectiveLots <= 0;
+        el.btnLotPlus.disabled = action === 'sell' && effectiveLots >= maxSellLots;
+      }
+
+      const lotShares = effectiveLots * 1000;
       const exactPlan = evaluatePlan(action === 'sell' ? 'sell' : 'buy', exactShares, state.targetPrice, totalShares, state.cash, state.feeDiscount, state.taxRate, state.minFee);
       const lotPlan = evaluatePlan(action === 'sell' ? 'sell' : 'buy', lotShares, state.targetPrice, totalShares, state.cash, state.feeDiscount, state.taxRate, state.minFee);
 
-      lastCalc = { action, exactPlan, lotPlan };
+      lastCalc = { action, exactPlan, lotPlan, suggestedLots, effectiveLots, maxSellLots };
 
       const foldText = state.feeDiscount === 10 ? '原價' : `${fmtFold(state.feeDiscount)} 折`;
 
@@ -1111,11 +1267,14 @@
       el.heroRatio.textContent = `${ratioAtTarget.toFixed(1)}% : ${(100 - ratioAtTarget).toFixed(1)}%`;
       el.heroPostCash.textContent = fmtMoney(exactPlan.postCash);
 
-      renderPlanMetrics(el.exactMetrics, exactPlan);
-      renderPlanMetrics(el.lotMetrics, lotPlan);
+      renderPlanMetrics(el.exactMetrics, exactPlan, false);
+      renderPlanMetrics(el.lotMetrics, lotPlan, isCustomLots);
 
       el.btnApplyExact.disabled = exactPlan.tradeShares === 0;
       el.btnApplyLot.disabled = lotPlan.tradeShares === 0;
+      el.btnApplyLot.textContent = lotPlan.tradeShares > 0
+        ? `記錄並套用 ${effectiveLots} 張（可微調交割額）`
+        : '記錄並套用整張結果';
 
       // 前後對照表
       el.compareBody.innerHTML = `
@@ -1193,7 +1352,7 @@
 
     function renderHistory() {
       if (!state.history.length) {
-        el.historyWrap.innerHTML = `<div class="py-8 px-4 text-center text-xs text-slate-400">尚無再平衡紀錄。點擊上方「記錄並套用此結果」即可核對實際交割金額並自動更新最新張數與現金。</div>`;
+        el.historyWrap.innerHTML = `<div class="py-8 px-4 text-center text-xs text-slate-400">尚無再平衡紀錄。點擊上方「記錄並套用」即可核對實際成交張數與交割金額，自動更新最新部位。</div>`;
         return;
       }
 
@@ -1209,7 +1368,7 @@
         const isAdjusted = item.estimatedCashFlow !== null && Math.round(item.cashFlow) !== Math.round(item.estimatedCashFlow);
         const diffVal = isAdjusted ? Math.round(item.cashFlow - item.estimatedCashFlow) : 0;
         const adjustedHint = isAdjusted
-          ? `<div class="text-[10px] text-amber-700 font-medium mt-0.5"><span class="px-1 py-0.2 bg-amber-100 rounded mr-1">已微調</span>差額 ${fmtSignedMoney(diffVal)}</div>`
+          ? `<div class="text-[10px] text-amber-700 font-medium mt-0.5"><span class="px-1 py-0.5 bg-amber-100 rounded mr-1">已微調</span>差額 ${fmtSignedMoney(diffVal)}</div>`
           : '';
 
         return `
@@ -1227,7 +1386,7 @@
             <td class="py-2.5 px-4 text-right font-mono text-slate-700 whitespace-nowrap">${fmtMoney(item.postCash)}</td>
             <td class="py-2.5 px-4 text-center whitespace-nowrap">
               <button type="button" class="btn-edit-history px-2.5 py-1 text-[11px] font-semibold rounded-lg border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 transition" data-index="${idx}">
-                微調金額
+                微調紀錄
               </button>
             </td>
           </tr>
@@ -1242,7 +1401,7 @@
               <th class="py-2.5 px-4">標的／券商</th>
               <th class="py-2.5 px-4 text-center">目標比</th>
               <th class="py-2.5 px-4 text-right">執行價位</th>
-              <th class="py-2.5 px-4 text-right">交易數量</th>
+              <th class="py-2.5 px-4 text-right">實際成交數</th>
               <th class="py-2.5 px-4 text-right">實際交割金額</th>
               <th class="py-2.5 px-4 text-right">執行後總股數</th>
               <th class="py-2.5 px-4 text-right">執行後現金</th>
@@ -1254,7 +1413,13 @@
       `;
     }
 
-    // ============ Modal 1：套用再平衡（可微調實際交割金額） ============
+    // ============ Modal 1：套用再平衡（可微調張數、零股、成交價與交割金額） ============
+
+    function getApplyShares() {
+      const l = Math.max(0, Math.floor(parseFloat(el.applyLots.value) || 0));
+      const o = Math.min(999, Math.max(0, Math.floor(parseFloat(el.applyOddShares.value) || 0)));
+      return l * 1000 + o;
+    }
 
     function openApplyModal(plan, modeLabel) {
       if (!plan || plan.tradeShares === 0) return;
@@ -1279,7 +1444,8 @@
       el.applyDate.value = new Date().toISOString().slice(0, 10);
       el.applyBroker.value = lastBroker;
       el.applyPrice.value = state.targetPrice;
-      el.applyShares.value = plan.tradeShares;
+      el.applyLots.value = Math.floor(plan.tradeShares / 1000);
+      el.applyOddShares.value = plan.tradeShares % 1000;
       el.applyCashFlow.value = plan.netCashFlow;
 
       recalcApplyModal(false);
@@ -1302,17 +1468,13 @@
       const isBuy = action === 'buy';
       const totalShares = state.lots * 1000 + state.oddShares;
       const price = Math.max(0, parseFloat(el.applyPrice.value) || 0);
-      const shares = Math.max(0, Math.round(parseFloat(el.applyShares.value) || 0));
+      const shares = getApplyShares();
 
-      el.applySharesHint.textContent = fmtShares(shares);
+      el.applyTotalSharesHint.textContent = `共 ${fmtShares(shares)}（${shares.toLocaleString('zh-TW')} 股）`;
 
-      const gross = shares * price;
-      const fee = calcFee(gross, state.feeDiscount, state.minFee);
-      const tax = isBuy ? 0 : Math.floor(gross * state.taxRate + 1e-9);
-      const estCashFlow = isBuy
-        ? Math.round(gross + fee)
-        : Math.max(0, Math.round(gross - fee - tax));
-
+      const { gross, fee, tax, net: estCashFlow } = calcEstimatedCashFlow(
+        action, shares, price, state.feeDiscount, state.taxRate, state.minFee
+      );
       pendingApplyContext.estCashFlow = estCashFlow;
 
       const foldLabel = state.feeDiscount === 10 ? '原價' : `${fmtFold(state.feeDiscount)} 折`;
@@ -1359,17 +1521,17 @@
       const isBuy = action === 'buy';
       const totalShares = state.lots * 1000 + state.oddShares;
       const price = Math.max(0, parseFloat(el.applyPrice.value) || 0);
-      const shares = Math.max(0, Math.round(parseFloat(el.applyShares.value) || 0));
+      const shares = getApplyShares();
       const actualCashFlow = Math.max(0, Math.round(parseFloat(el.applyCashFlow.value) || 0));
       const dateStr = el.applyDate.value || new Date().toISOString().slice(0, 10);
       const brokerStr = el.applyBroker.value.trim().slice(0, 30);
 
       if (price <= 0 || shares <= 0) {
-        alert('請輸入大於 0 的成交價與成交股數。');
+        alert('請輸入大於 0 的成交價與成交張數／股數。');
         return;
       }
       if (!isBuy && shares > totalShares) {
-        alert(`賣出股數（${fmtShares(shares)}）不可超過目前持有總股數（${fmtShares(totalShares)}）。`);
+        alert(`賣出數量（${fmtShares(shares)}）不可超過目前持有總股數（${fmtShares(totalShares)}）。`);
         return;
       }
 
@@ -1402,15 +1564,22 @@
       state.lots = Math.floor(postShares / 1000);
       state.oddShares = postShares % 1000;
       state.cash = Math.max(0, postCash);
+      customLotCount = null;
 
       closeApplyModal();
       syncInputsFromState();
       saveState('已套用並記憶');
       render();
-      showToast('已依實際交割金額寫入紀錄並更新部位！');
+      showToast(`已記錄 ${isBuy ? '買進' : '賣出'} ${fmtShares(shares)} 並更新最新部位！`);
     }
 
-    // ============ Modal 2：微調歷史紀錄實際交割金額 ============
+    // ============ Modal 2：微調歷史紀錄（張數、零股、成交價、交割金額） ============
+
+    function getEditShares() {
+      const l = Math.max(0, Math.floor(parseFloat(el.editLots.value) || 0));
+      const o = Math.min(999, Math.max(0, Math.floor(parseFloat(el.editOddShares.value) || 0)));
+      return l * 1000 + o;
+    }
 
     function openEditHistoryModal(idx) {
       const item = state.history[idx];
@@ -1425,29 +1594,24 @@
           <strong class="text-slate-900 font-mono">${escapeHtml(item.date)}｜${escapeHtml(item.symbol)}</strong>
         </div>
         <div class="flex justify-between">
-          <span class="text-slate-500">成交內容</span>
+          <span class="text-slate-500">原始紀錄內容</span>
           <strong class="${isBuy ? 'text-twGreen' : 'text-twRed'}">${isBuy ? '買進' : '賣出'} ${fmtShares(item.shares)} @ ${fmtPrice(item.price)}</strong>
         </div>
       `;
 
       el.editBroker.value = item.broker || '';
+      el.editPrice.value = item.price;
+      el.editLots.value = Math.floor(item.shares / 1000);
+      el.editOddShares.value = item.shares % 1000;
       el.editOldCashFlow.textContent = fmtMoney(item.cashFlow);
-
-      if (item.estimatedCashFlow !== null && Number.isFinite(item.estimatedCashFlow)) {
-        el.editEstCashFlowRow.classList.remove('hidden');
-        el.editEstCashFlow.textContent = fmtMoney(item.estimatedCashFlow);
-      } else {
-        el.editEstCashFlowRow.classList.add('hidden');
-      }
-
       el.editCashFlow.value = item.cashFlow;
       el.editCascadeCash.checked = true;
 
-      updateEditHistoryPreview();
+      updateEditHistoryPreview(false);
 
       el.editHistoryModal.classList.remove('hidden');
       el.editHistoryModal.classList.add('flex');
-      setTimeout(() => el.editCashFlow.focus(), 50);
+      setTimeout(() => el.editLots.focus(), 50);
     }
 
     function closeEditHistoryModal() {
@@ -1456,37 +1620,62 @@
       editingHistoryIndex = null;
     }
 
-    function updateEditHistoryPreview() {
+    function updateEditHistoryPreview(syncCashFlowToEst = false) {
       if (editingHistoryIndex === null) return;
       const item = state.history[editingHistoryIndex];
       if (!item) return;
 
-      const oldFlow = Math.round(item.cashFlow);
-      const newFlow = Math.max(0, Math.round(parseFloat(el.editCashFlow.value) || 0));
-      const flowDiff = newFlow - oldFlow;
+      const newPrice = Math.max(0, parseFloat(el.editPrice.value) || 0);
+      const newShares = getEditShares();
+      const fold = Number.isFinite(Number(item.feeDiscount)) && item.feeDiscount !== null
+        ? item.feeDiscount
+        : state.feeDiscount;
 
-      // 買進花越多錢，剩餘現金越少；賣出拿越多錢，剩餘現金越多
-      const cashDelta = item.action === 'buy' ? (oldFlow - newFlow) : (newFlow - oldFlow);
+      el.editTotalSharesHint.textContent = `共 ${fmtShares(newShares)}（${newShares.toLocaleString('zh-TW')} 股）`;
 
-      if (flowDiff === 0) {
-        el.editCashDeltaHint.textContent = '交割金額無變動';
-        el.editCashDeltaHint.className = 'text-xs font-mono font-semibold text-slate-500';
-      } else {
-        el.editCashDeltaHint.textContent = `交割金額 ${fmtSignedMoney(flowDiff)} → 剩餘現金影響 ${fmtSignedMoney(cashDelta)}`;
-        el.editCashDeltaHint.className = cashDelta >= 0
-          ? 'text-xs font-mono font-bold text-emerald-700'
-          : 'text-xs font-mono font-bold text-rose-700';
+      const { net: recalcEst } = calcEstimatedCashFlow(
+        item.action, newShares, newPrice, fold, state.taxRate, state.minFee
+      );
+      el.editEstCashFlowRow.classList.remove('hidden');
+      el.editEstCashFlow.textContent = fmtMoney(recalcEst);
+
+      if (syncCashFlowToEst) {
+        el.editCashFlow.value = recalcEst;
       }
 
+      const oldShares = Math.round(item.shares);
+      const oldFlow = Math.round(item.cashFlow);
+      const newFlow = Math.max(0, Math.round(parseFloat(el.editCashFlow.value) || 0));
+
+      const sharesDelta = item.action === 'buy' ? (newShares - oldShares) : (oldShares - newShares);
+      const cashDelta = item.action === 'buy' ? (oldFlow - newFlow) : (newFlow - oldFlow);
+
+      const parts = [];
+      if (sharesDelta !== 0) parts.push(`持股影響 ${fmtSignedShares(sharesDelta)}`);
+      if (cashDelta !== 0) parts.push(`現金影響 ${fmtSignedMoney(cashDelta)}`);
+
+      if (parts.length === 0) {
+        el.editCashDeltaHint.textContent = '數量與交割金額無變動';
+        el.editCashDeltaHint.className = 'text-xs font-mono font-semibold text-slate-500';
+      } else {
+        el.editCashDeltaHint.textContent = parts.join(' ｜ ');
+        el.editCashDeltaHint.className = 'text-xs font-mono font-bold text-amber-800';
+      }
+
+      const newRecordPostShares = Math.max(0, Math.round(item.postShares + sharesDelta));
       const newRecordPostCash = Math.round(item.postCash + cashDelta);
+      el.editPreviewRecordShares.textContent = `${fmtShares(item.postShares)} → ${fmtShares(newRecordPostShares)}`;
       el.editPreviewRecordCash.textContent = `${fmtMoney(item.postCash)} → ${fmtMoney(newRecordPostCash)}`;
 
       if (el.editCascadeCash.checked) {
-        el.editPreviewCurrentCashWrap.classList.remove('hidden');
+        el.editPreviewCurrentWrap.classList.remove('hidden');
+        const currentTotalShares = state.lots * 1000 + state.oddShares;
+        const newCurrentShares = Math.max(0, currentTotalShares + sharesDelta);
         const newCurrentCash = Math.max(0, Math.round(state.cash + cashDelta));
+        el.editPreviewCurrentShares.textContent = `${fmtShares(currentTotalShares)} → ${fmtShares(newCurrentShares)}`;
         el.editPreviewCurrentCash.textContent = `${fmtMoney(state.cash)} → ${fmtMoney(newCurrentCash)}`;
       } else {
-        el.editPreviewCurrentCashWrap.classList.add('hidden');
+        el.editPreviewCurrentWrap.classList.add('hidden');
       }
     }
 
@@ -1496,33 +1685,66 @@
       const item = state.history[idx];
       if (!item) return;
 
+      const oldPrice = item.price;
+      const oldShares = Math.round(item.shares);
       const oldFlow = Math.round(item.cashFlow);
+
+      const newPrice = Math.max(0, parseFloat(el.editPrice.value) || 0);
+      const newShares = getEditShares();
       const newFlow = Math.max(0, Math.round(parseFloat(el.editCashFlow.value) || 0));
+
+      if (newPrice <= 0 || newShares <= 0) {
+        alert('請輸入大於 0 的成交價與成交張數／股數。');
+        return;
+      }
+
+      const fold = Number.isFinite(Number(item.feeDiscount)) && item.feeDiscount !== null
+        ? item.feeDiscount
+        : state.feeDiscount;
+      const { net: recalcEst } = calcEstimatedCashFlow(
+        item.action, newShares, newPrice, fold, state.taxRate, state.minFee
+      );
+
+      const sharesDelta = item.action === 'buy' ? (newShares - oldShares) : (oldShares - newShares);
       const cashDelta = item.action === 'buy' ? (oldFlow - newFlow) : (newFlow - oldFlow);
 
-      // 若舊資料原本沒有 estimatedCashFlow，在首次微調時把原交割金額記為參考基準
-      if (item.estimatedCashFlow === null && newFlow !== oldFlow) {
+      if (newShares !== oldShares || newPrice !== oldPrice) {
+        item.estimatedCashFlow = recalcEst;
+      } else if (item.estimatedCashFlow === null && newFlow !== oldFlow) {
         item.estimatedCashFlow = oldFlow;
       }
 
       item.broker = el.editBroker.value.trim().slice(0, 30);
+      item.price = newPrice;
+      item.shares = newShares;
       item.cashFlow = newFlow;
 
       if (el.editCascadeCash.checked) {
-        // state.history 由新到舊排序：idx 本身及所有更新的紀錄 (idx-1 ... 0) 一併修正
         for (let k = idx; k >= 0; k--) {
+          state.history[k].postShares = Math.max(0, Math.round(state.history[k].postShares + sharesDelta));
           state.history[k].postCash = Math.round(state.history[k].postCash + cashDelta);
         }
+        const currentTotalShares = state.lots * 1000 + state.oddShares;
+        const updatedTotalShares = Math.max(0, currentTotalShares + sharesDelta);
+        state.lots = Math.floor(updatedTotalShares / 1000);
+        state.oddShares = updatedTotalShares % 1000;
         state.cash = Math.max(0, Math.round(state.cash + cashDelta));
+
+        // 若修正的是最新一筆且基準價原本與舊價一致，一併同步基準價
+        if (idx === 0 && Math.abs(state.basePrice - oldPrice) < 0.001) {
+          state.basePrice = newPrice;
+        }
+        customLotCount = null;
       } else {
+        item.postShares = Math.max(0, Math.round(item.postShares + sharesDelta));
         item.postCash = Math.round(item.postCash + cashDelta);
       }
 
       closeEditHistoryModal();
       syncInputsFromState();
-      saveState('已微調交割金額');
+      saveState('已微調歷史紀錄');
       render();
-      showToast(cashDelta === 0 ? '已更新該筆紀錄備註！' : `已微調實際交割金額（現金校正 ${fmtSignedMoney(cashDelta)}）`);
+      showToast('已更新紀錄並同步校正部位！');
     }
 
     // ============ 匯出與匯入 JSON 備份 ============
@@ -1581,6 +1803,7 @@
           if (!confirm(msg)) return;
 
           state = imported;
+          customLotCount = null;
           syncInputsFromState();
           saveState('已匯入備份');
           render();
@@ -1594,12 +1817,72 @@
 
     // ============ 事件綁定 ============
 
-    ['symbol', 'basePrice', 'lots', 'oddShares', 'cash', 'targetPrice', 'feeDiscount', 'minFee', 'taxRate'].forEach(key => {
+    // 影響建議張數的欄位變動時，重置自訂整張數回系統建議值
+    ['basePrice', 'lots', 'oddShares', 'cash', 'targetPrice'].forEach(key => {
+      el[key].addEventListener('input', () => {
+        customLotCount = null;
+        readInputsToState();
+        saveState();
+        render();
+      });
+    });
+
+    // 不影響建議張數的設定欄位變動時，保留使用者的自訂整張數
+    ['symbol', 'feeDiscount', 'minFee', 'taxRate'].forEach(key => {
       el[key].addEventListener('input', () => {
         readInputsToState();
         saveState();
         render();
       });
+    });
+
+    // 「純整張執行」卡片內建實際成交張數微調事件
+    el.btnLotMinus.addEventListener('click', () => {
+      if (!lastCalc || lastCalc.action === 'hold') return;
+      const next = Math.max(0, lastCalc.effectiveLots - 1);
+      customLotCount = next;
+      el.customLotInput.value = next;
+      render();
+    });
+
+    el.btnLotPlus.addEventListener('click', () => {
+      if (!lastCalc || lastCalc.action === 'hold') return;
+      let next = lastCalc.effectiveLots + 1;
+      if (lastCalc.action === 'sell') {
+        next = Math.min(lastCalc.maxSellLots, next);
+      }
+      customLotCount = next;
+      el.customLotInput.value = next;
+      render();
+    });
+
+    el.customLotInput.addEventListener('input', () => {
+      if (!lastCalc || lastCalc.action === 'hold') return;
+      if (el.customLotInput.value === '') {
+        customLotCount = 0;
+        render();
+        return;
+      }
+      const val = parseInt(el.customLotInput.value, 10);
+      if (Number.isFinite(val)) {
+        let clamped = Math.max(0, val);
+        if (lastCalc.action === 'sell') {
+          clamped = Math.min(lastCalc.maxSellLots, clamped);
+        }
+        customLotCount = clamped;
+        render();
+      }
+    });
+
+    el.customLotInput.addEventListener('blur', () => {
+      if (!lastCalc || lastCalc.action === 'hold') return;
+      el.customLotInput.value = lastCalc.effectiveLots;
+    });
+
+    el.btnResetCustomLot.addEventListener('click', () => {
+      customLotCount = null;
+      render();
+      if (lastCalc) showToast(`已恢復系統建議張數：${lastCalc.suggestedLots} 張`);
     });
 
     // 手續費折數快捷按鈕
@@ -1618,6 +1901,7 @@
     el.targetRatio.addEventListener('input', () => {
       const val = parseFloat(el.targetRatio.value);
       if (Number.isFinite(val) && val >= 5 && val <= 95) {
+        customLotCount = null;
         state.targetRatio = fmtNum(val);
         el.targetCashRatio.value = fmtNum(100 - state.targetRatio);
         saveState();
@@ -1628,6 +1912,7 @@
     el.targetRatio.addEventListener('blur', () => {
       const val = parseFloat(el.targetRatio.value);
       const clamped = Number.isFinite(val) ? Math.min(95, Math.max(5, val)) : 50;
+      customLotCount = null;
       state.targetRatio = fmtNum(clamped);
       el.targetRatio.value = state.targetRatio;
       el.targetCashRatio.value = fmtNum(100 - state.targetRatio);
@@ -1639,6 +1924,7 @@
     el.targetCashRatio.addEventListener('input', () => {
       const val = parseFloat(el.targetCashRatio.value);
       if (Number.isFinite(val) && val >= 5 && val <= 95) {
+        customLotCount = null;
         state.targetRatio = fmtNum(100 - val);
         el.targetRatio.value = state.targetRatio;
         saveState();
@@ -1649,6 +1935,7 @@
     el.targetCashRatio.addEventListener('blur', () => {
       const val = parseFloat(el.targetCashRatio.value);
       const clampedCash = Number.isFinite(val) ? Math.min(95, Math.max(5, val)) : 50;
+      customLotCount = null;
       state.targetRatio = fmtNum(100 - clampedCash);
       el.targetRatio.value = state.targetRatio;
       el.targetCashRatio.value = fmtNum(100 - state.targetRatio);
@@ -1660,6 +1947,7 @@
     el.ratioPresetButtons.forEach(btn => {
       btn.addEventListener('click', () => {
         const val = Number(btn.dataset.ratio);
+        customLotCount = null;
         state.targetRatio = fmtNum(val);
         el.targetRatio.value = state.targetRatio;
         el.targetCashRatio.value = fmtNum(100 - state.targetRatio);
@@ -1670,6 +1958,7 @@
     });
 
     el.btnSync1M.addEventListener('click', () => {
+      customLotCount = null;
       readInputsToState();
       const stockCost = (state.lots * 1000 + state.oddShares) * state.basePrice;
       state.cash = Math.max(0, Math.round(1000000 - stockCost));
@@ -1680,6 +1969,7 @@
     });
 
     el.btnSyncRatio.addEventListener('click', () => {
+      customLotCount = null;
       readInputsToState();
       const stockCost = (state.lots * 1000 + state.oddShares) * state.basePrice;
       const r = state.targetRatio / 100;
@@ -1691,9 +1981,10 @@
     });
 
     el.btnReset.addEventListener('click', () => {
-      if (!confirm('確定要重設欄位為預設範例（50:50、手續費 6 折）嗎？（歷史紀錄會保留）')) return;
+      if (!confirm('確定要重設欄位為預設範例（00685L、50:50、手續費 6 折）嗎？（歷史紀錄會保留）')) return;
       const keepHistory = state.history;
       state = { ...DEFAULTS, history: keepHistory };
+      customLotCount = null;
       syncInputsFromState();
       saveState('已重設範例');
       render();
@@ -1706,12 +1997,26 @@
     });
 
     el.btnApplyLot.addEventListener('click', () => {
-      if (lastCalc) openApplyModal(lastCalc.lotPlan, '純整張執行');
+      if (lastCalc) {
+        const isCustom = lastCalc.effectiveLots !== lastCalc.suggestedLots;
+        openApplyModal(lastCalc.lotPlan, isCustom ? `純整張（已自訂 ${lastCalc.effectiveLots} 張）` : '純整張執行');
+      }
     });
 
     // Modal 1 互動事件
     el.applyPrice.addEventListener('input', () => recalcApplyModal(true));
-    el.applyShares.addEventListener('input', () => recalcApplyModal(true));
+    el.applyLots.addEventListener('input', () => recalcApplyModal(true));
+    el.applyOddShares.addEventListener('input', () => recalcApplyModal(true));
+    el.btnApplyLotMinus.addEventListener('click', () => {
+      const cur = Math.max(0, Math.floor(parseFloat(el.applyLots.value) || 0));
+      el.applyLots.value = Math.max(0, cur - 1);
+      recalcApplyModal(true);
+    });
+    el.btnApplyLotPlus.addEventListener('click', () => {
+      const cur = Math.max(0, Math.floor(parseFloat(el.applyLots.value) || 0));
+      el.applyLots.value = cur + 1;
+      recalcApplyModal(true);
+    });
     el.applyCashFlow.addEventListener('input', () => recalcApplyModal(false));
     el.btnResetApplyCashFlow.addEventListener('click', () => recalcApplyModal(true));
     el.btnCancelApply.addEventListener('click', closeApplyModal);
@@ -1728,16 +2033,22 @@
       const idx = Number(btn.dataset.index);
       if (Number.isInteger(idx)) openEditHistoryModal(idx);
     });
-    el.editCashFlow.addEventListener('input', updateEditHistoryPreview);
-    el.editCascadeCash.addEventListener('change', updateEditHistoryPreview);
-    el.btnResetEditCashFlow.addEventListener('click', () => {
-      if (editingHistoryIndex === null) return;
-      const item = state.history[editingHistoryIndex];
-      if (item && item.estimatedCashFlow !== null) {
-        el.editCashFlow.value = item.estimatedCashFlow;
-        updateEditHistoryPreview();
-      }
+    el.editPrice.addEventListener('input', () => updateEditHistoryPreview(true));
+    el.editLots.addEventListener('input', () => updateEditHistoryPreview(true));
+    el.editOddShares.addEventListener('input', () => updateEditHistoryPreview(true));
+    el.btnEditLotMinus.addEventListener('click', () => {
+      const cur = Math.max(0, Math.floor(parseFloat(el.editLots.value) || 0));
+      el.editLots.value = Math.max(0, cur - 1);
+      updateEditHistoryPreview(true);
     });
+    el.btnEditLotPlus.addEventListener('click', () => {
+      const cur = Math.max(0, Math.floor(parseFloat(el.editLots.value) || 0));
+      el.editLots.value = cur + 1;
+      updateEditHistoryPreview(true);
+    });
+    el.editCashFlow.addEventListener('input', () => updateEditHistoryPreview(false));
+    el.editCascadeCash.addEventListener('change', () => updateEditHistoryPreview(false));
+    el.btnResetEditCashFlow.addEventListener('click', () => updateEditHistoryPreview(true));
     el.btnCancelEdit.addEventListener('click', closeEditHistoryModal);
     el.btnCloseEdit.addEventListener('click', closeEditHistoryModal);
     el.btnConfirmEdit.addEventListener('click', confirmEditHistoryModal);
@@ -1782,6 +2093,7 @@
       if (!tr) return;
       const p = parseFloat(tr.dataset.price);
       if (p > 0) {
+        customLotCount = null;
         state.targetPrice = p;
         el.targetPrice.value = p;
         saveState();
