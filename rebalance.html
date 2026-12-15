@@ -26,7 +26,7 @@
     };
   </script>
   <style>
-    /* 移除數字輸入框上下微調箭頭，與 breakeven.html 一致 */
+    /* 移除數字輸入框上下微調箭頭 */
     input[type=number]::-webkit-inner-spin-button,
     input[type=number]::-webkit-outer-spin-button {
       -webkit-appearance: none;
@@ -88,7 +88,7 @@
           <!-- 標的物名稱 -->
           <div>
             <label for="symbol" class="block text-xs font-semibold text-slate-600 mb-1.5 uppercase tracking-wider">標的物名稱</label>
-            <input type="text" id="symbol" placeholder="例如：00985L" class="block w-full px-3.5 py-2.5 text-slate-900 font-semibold border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white outline-none transition" />
+            <input type="text" id="symbol" placeholder="例如：00685L" class="block w-full px-3.5 py-2.5 text-slate-900 font-semibold border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white outline-none transition" />
           </div>
 
           <!-- 基準價位 -->
@@ -115,7 +115,7 @@
             <input type="number" id="oddShares" step="1" min="0" max="999" class="block w-full px-3.5 py-2.5 text-slate-900 font-semibold font-mono border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white outline-none transition" />
           </div>
 
-          <!-- 目標股現比設定（新增至主面板，預設 50:50，可自由輸入或點選） -->
+          <!-- 目標股現比設定 -->
           <div class="sm:col-span-2 bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">目標股現比設定（預設 50:50）</span>
@@ -191,28 +191,53 @@
               <input type="number" id="targetPrice" step="0.01" min="0.01" class="block w-full pl-12 pr-3.5 py-2.5 text-slate-900 text-xl font-extrabold font-mono border border-blue-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white outline-none transition" />
             </div>
           </div>
-        </div>
 
-        <!-- 進階設定（手續費折數與證交稅） -->
-        <details class="pt-3 border-t border-slate-100 group">
-          <summary class="cursor-pointer text-xs font-semibold text-slate-500 hover:text-slate-800 select-none flex items-center justify-between">
-            <span>交易費用設定（券商手續費折數、證交稅率）</span>
-            <span class="text-[11px] text-slate-400 group-open:rotate-180 transition-transform">▼</span>
-          </summary>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 pt-1">
-            <div>
-              <label for="feeDiscount" class="block text-xs font-semibold text-slate-600 mb-1">手續費折數 (如 2.8 折)</label>
-              <input type="number" id="feeDiscount" step="0.1" min="0" max="10" class="w-full px-3 py-2 text-sm font-semibold font-mono border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none bg-white" />
+          <!-- 交易費用與手續費折數設定（常駐顯示於主面板） -->
+          <div class="sm:col-span-2 bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">交易費用與手續費折數</span>
+              <span id="effectiveFeeRateBadge" class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">實質手續費 0.0855%</span>
             </div>
-            <div>
-              <label for="taxRate" class="block text-xs font-semibold text-slate-600 mb-1">賣出證交稅率</label>
-              <select id="taxRate" class="w-full px-3 py-2 text-sm font-medium border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none bg-white">
-                <option value="0.001">0.1%（ETF 適用）</option>
-                <option value="0.003">0.3%（一般台股個股）</option>
-              </select>
+
+            <!-- 常見折數快捷按鈕 -->
+            <div class="grid grid-cols-5 gap-1.5">
+              <button type="button" class="fee-preset py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition" data-discount="2.8">2.8 折</button>
+              <button type="button" class="fee-preset py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition" data-discount="3">3 折</button>
+              <button type="button" class="fee-preset py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition" data-discount="5">5 折</button>
+              <button type="button" class="fee-preset py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition" data-discount="6">6 折</button>
+              <button type="button" class="fee-preset py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition" data-discount="10">原價</button>
             </div>
+
+            <!-- 手續費折數／最低手續費／證交稅 -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label for="feeDiscount" class="block text-[11px] font-semibold text-slate-600 mb-1">手續費折數</label>
+                <div class="relative">
+                  <input type="number" id="feeDiscount" step="0.05" min="0" max="10" placeholder="如 6 或 2.8" class="block w-full pl-3 pr-7 py-2 text-slate-900 font-bold font-mono text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white outline-none transition" />
+                  <span class="absolute inset-y-0 right-2.5 flex items-center text-xs font-semibold text-slate-400 pointer-events-none">折</span>
+                </div>
+              </div>
+              <div>
+                <label for="minFee" class="block text-[11px] font-semibold text-slate-600 mb-1">單筆最低手續費</label>
+                <select id="minFee" class="w-full px-2.5 py-2 text-xs font-semibold text-slate-800 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white h-[38px]">
+                  <option value="20">20 元（整張）</option>
+                  <option value="1">1 元（零股）</option>
+                  <option value="0">0 元（無低消）</option>
+                </select>
+              </div>
+              <div>
+                <label for="taxRate" class="block text-[11px] font-semibold text-slate-600 mb-1">賣出證交稅率</label>
+                <select id="taxRate" class="w-full px-2.5 py-2 text-xs font-semibold text-slate-800 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white h-[38px]">
+                  <option value="0.001">0.1%（ETF）</option>
+                  <option value="0.003">0.3%（個股）</option>
+                </select>
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-500 leading-relaxed">
+              公定費率 <span class="font-mono">0.1425%</span> 乘以折數並採小數無條件捨去（例如凱基／元大常見電子 6 折 = <span class="font-mono">0.0855%</span>）。寫入紀錄時亦可依對帳單手動微調實際交割金額。
+            </p>
           </div>
-        </details>
+        </div>
 
         <!-- 基準摘要卡 -->
         <div id="initialSummary" class="text-xs text-slate-600 bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 leading-relaxed"></div>
@@ -278,7 +303,7 @@
               <div id="exactMetrics" class="space-y-1.5 text-xs text-slate-600"></div>
             </div>
             <button type="button" id="btnApplyExact" class="w-full py-2.5 px-3 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition disabled:opacity-40 disabled:cursor-not-allowed">
-              記錄並套用此結果
+              記錄並套用此結果（可微調交割額）
             </button>
           </div>
 
@@ -291,7 +316,7 @@
               <div id="lotMetrics" class="space-y-1.5 text-xs text-slate-600"></div>
             </div>
             <button type="button" id="btnApplyLot" class="w-full py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 transition disabled:opacity-40 disabled:cursor-not-allowed">
-              記錄並套用整張結果
+              記錄並套用整張結果（可微調交割額）
             </button>
           </div>
         </div>
@@ -315,7 +340,7 @@
             </table>
           </div>
           <div class="px-5 py-3 bg-slate-50/70 border-t border-slate-100 text-[11px] text-slate-500 leading-relaxed">
-            <strong class="text-slate-700">提醒：</strong>下跌加碼所需的現金是<strong class="text-slate-700">從你原本的「防禦現金」撥出轉入交割戶</strong>，並非額外籌措新資金；手續費採保守最低 20 元計（若你的券商零股低消為 1 元，實際費用會更低）。
+            <strong class="text-slate-700">提醒：</strong>下跌加碼所需的現金是<strong class="text-slate-700">從你原本的「防禦現金」撥出轉入交割戶</strong>，並非額外籌措新資金；點擊「記錄並套用」時可直接依券商實際對帳單微調交割金額，避免剩餘現金累計誤差。
           </div>
         </section>
 
@@ -360,7 +385,7 @@
             <span class="w-2 h-4 bg-blue-600 rounded-full mr-2"></span>
             4. 本機再平衡紀錄與跨裝置備份
           </h2>
-          <p class="text-xs text-slate-500 mt-0.5">備份檔包含目前持股參數、自訂股現比、防禦現金、手續費設定與全部歷史紀錄，可供手機與電腦同步還原</p>
+          <p class="text-xs text-slate-500 mt-0.5">每筆紀錄皆可點擊「微調金額」依實際對帳單修正交割金額，並可連動校正剩餘防禦現金</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
@@ -384,6 +409,181 @@
 
   </main>
 
+  <!-- 券商常用名稱提示清單 -->
+  <datalist id="brokerSuggestions">
+    <option value="凱基證券"></option>
+    <option value="元大證券"></option>
+    <option value="富邦證券"></option>
+    <option value="國泰證券"></option>
+    <option value="永豐金證券"></option>
+    <option value="群益證券"></option>
+  </datalist>
+
+  <!-- Modal 1：確認並套用再平衡（可手動微調實際交割金額） -->
+  <div id="applyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50/70">
+        <div class="flex items-center gap-2 min-w-0">
+          <h3 class="text-base font-bold text-slate-900 truncate">確認並記錄本次再平衡</h3>
+          <span id="applyModalBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">加碼買進</span>
+          <span id="applyModalMode" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-600">精準含零股</span>
+        </div>
+        <button type="button" id="btnCloseApply" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition" aria-label="關閉">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 overflow-y-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="applyDate" class="block text-xs font-semibold text-slate-600 mb-1">執行日期</label>
+            <input type="date" id="applyDate" class="w-full px-3 py-2 text-sm font-mono font-semibold text-slate-900 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none bg-white" />
+          </div>
+          <div>
+            <label for="applyBroker" class="block text-xs font-semibold text-slate-600 mb-1">券商／備註 <span class="text-slate-400 font-normal">(選填)</span></label>
+            <input type="text" id="applyBroker" list="brokerSuggestions" placeholder="如：凱基證券、元大證券" class="w-full px-3 py-2 text-sm font-semibold text-slate-900 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none bg-white" />
+          </div>
+          <div>
+            <label for="applyPrice" class="block text-xs font-semibold text-slate-600 mb-1">實際成交價 (元)</label>
+            <input type="number" id="applyPrice" step="0.01" min="0.01" class="w-full px-3 py-2 text-sm font-mono font-bold text-slate-900 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none bg-white" />
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="applyShares" class="text-xs font-semibold text-slate-600">實際成交股數 (股)</label>
+              <span id="applySharesHint" class="text-[11px] font-mono text-slate-500">--</span>
+            </div>
+            <input type="number" id="applyShares" step="1" min="1" class="w-full px-3 py-2 text-sm font-mono font-bold text-slate-900 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none bg-white" />
+          </div>
+        </div>
+
+        <!-- 系統試算參考列 -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1.5">
+          <div class="flex justify-between text-slate-600">
+            <span>成交價金（成交價 × 股數）</span>
+            <span id="applyGrossAmount" class="font-mono font-semibold text-slate-800">--</span>
+          </div>
+          <div class="flex justify-between text-slate-600">
+            <span id="applyFeeTaxLabel">系統試算費稅</span>
+            <span id="applyFeeTax" class="font-mono font-semibold text-slate-800">--</span>
+          </div>
+          <div class="flex justify-between items-center pt-1.5 border-t border-slate-200/80">
+            <span class="font-semibold text-slate-700">系統試算交割金額</span>
+            <div class="flex items-center gap-2">
+              <span id="applyEstCashFlow" class="font-mono font-bold text-slate-900">--</span>
+              <button type="button" id="btnResetApplyCashFlow" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-white border border-slate-300 text-slate-600 hover:bg-slate-100 transition">套用試算值</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 實際交割金額（手動微調焦點欄位） -->
+        <div class="bg-amber-50/70 border-2 border-amber-300/80 rounded-xl p-3.5 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="applyCashFlow" id="applyCashFlowLabel" class="text-xs font-bold text-amber-900">實際交割金額 (NT$，可依對帳單微調)</label>
+            <span id="applyCashFlowDiff" class="text-[11px] font-mono font-bold text-slate-600">與試算一致</span>
+          </div>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-amber-600 font-semibold text-sm">NT$</div>
+            <input type="number" id="applyCashFlow" step="1" min="0" class="block w-full pl-12 pr-3.5 py-2.5 text-slate-900 text-lg font-extrabold font-mono border border-amber-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-amber-500 bg-white outline-none transition" />
+          </div>
+          <p class="text-[11px] text-amber-800/90">直接輸入券商實際扣款／入帳總金額，系統將以此金額精準計算剩餘防禦現金。</p>
+        </div>
+
+        <!-- 更新後即時預覽 -->
+        <div class="grid grid-cols-3 gap-2.5 text-center bg-slate-900 text-white rounded-xl p-3">
+          <div>
+            <div class="text-[11px] text-slate-400">執行後總股數</div>
+            <div id="applyPreviewShares" class="text-xs sm:text-sm font-mono font-bold text-white mt-0.5">--</div>
+          </div>
+          <div>
+            <div class="text-[11px] text-slate-400">執行後剩餘現金</div>
+            <div id="applyPreviewCash" class="text-xs sm:text-sm font-mono font-bold text-emerald-300 mt-0.5">--</div>
+          </div>
+          <div>
+            <div class="text-[11px] text-slate-400">執行後股現比</div>
+            <div id="applyPreviewRatio" class="text-xs sm:text-sm font-mono font-bold text-amber-300 mt-0.5">--</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50/70 flex items-center justify-end gap-2">
+        <button type="button" id="btnCancelApply" class="px-4 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition">取消</button>
+        <button type="button" id="btnConfirmApply" class="px-4 py-2 text-xs font-bold rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">確認套用並寫入紀錄</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2：微調歷史紀錄的實際交割金額 -->
+  <div id="editHistoryModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50/70">
+        <h3 class="text-base font-bold text-slate-900">微調紀錄實際交割金額</h3>
+        <button type="button" id="btnCloseEdit" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition" aria-label="關閉">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 overflow-y-auto">
+        <!-- 該筆紀錄摘要 -->
+        <div id="editRecordMeta" class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-700 space-y-1"></div>
+
+        <div>
+          <label for="editBroker" class="block text-xs font-semibold text-slate-600 mb-1">券商／備註 <span class="text-slate-400 font-normal">(選填)</span></label>
+          <input type="text" id="editBroker" list="brokerSuggestions" placeholder="如：凱基證券、元大證券" class="w-full px-3 py-2 text-sm font-semibold text-slate-900 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none bg-white" />
+        </div>
+
+        <!-- 金額對照與輸入 -->
+        <div class="bg-amber-50/70 border-2 border-amber-300/80 rounded-xl p-3.5 space-y-2">
+          <div class="flex justify-between text-xs text-slate-600">
+            <span>原本記錄交割金額</span>
+            <span id="editOldCashFlow" class="font-mono font-bold text-slate-800">--</span>
+          </div>
+          <div id="editEstCashFlowRow" class="flex justify-between items-center text-xs text-slate-600">
+            <span>原系統試算金額</span>
+            <div class="flex items-center gap-2">
+              <span id="editEstCashFlow" class="font-mono font-semibold text-slate-700">--</span>
+              <button type="button" id="btnResetEditCashFlow" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-white border border-slate-300 text-slate-600 hover:bg-slate-100 transition">還原試算</button>
+            </div>
+          </div>
+
+          <div class="pt-1">
+            <label for="editCashFlow" class="block text-xs font-bold text-amber-900 mb-1">修正後實際交割金額 (NT$)</label>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-amber-600 font-semibold text-sm">NT$</div>
+              <input type="number" id="editCashFlow" step="1" min="0" class="block w-full pl-12 pr-3.5 py-2.5 text-slate-900 text-lg font-extrabold font-mono border border-amber-300 rounded-xl focus:ring-2 focus:ring-amber-500 bg-white outline-none transition" />
+            </div>
+          </div>
+          <div id="editCashDeltaHint" class="text-xs font-mono font-bold text-slate-600">金額無變動</div>
+        </div>
+
+        <!-- 連動修正選項 -->
+        <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer select-none">
+          <input type="checkbox" id="editCascadeCash" checked class="mt-0.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+          <span class="text-xs text-slate-700 leading-relaxed">
+            <strong class="text-slate-900">同步連動修正後續現金餘額</strong><br />
+            自動將本次差額反映到「此筆及之後的所有紀錄執行後現金」與上方「目前防禦現金部位」。
+          </span>
+        </label>
+
+        <!-- 修正預覽 -->
+        <div class="bg-slate-900 text-white rounded-xl p-3 text-xs space-y-1.5">
+          <div class="flex justify-between">
+            <span class="text-slate-400">此筆執行後現金</span>
+            <span id="editPreviewRecordCash" class="font-mono font-bold text-emerald-300">--</span>
+          </div>
+          <div id="editPreviewCurrentCashWrap" class="flex justify-between">
+            <span class="text-slate-400">目前防禦現金部位</span>
+            <span id="editPreviewCurrentCash" class="font-mono font-bold text-amber-300">--</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50/70 flex items-center justify-end gap-2">
+        <button type="button" id="btnCancelEdit" class="px-4 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition">取消</button>
+        <button type="button" id="btnConfirmEdit" class="px-4 py-2 text-xs font-bold rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">儲存微調結果</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 提示浮動通知框 (Toast) -->
   <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg transform translate-y-16 opacity-0 transition-all duration-300 z-50 pointer-events-none">
     已完成操作
@@ -392,7 +592,7 @@
   <!-- 頁腳 -->
   <footer class="bg-white border-t border-slate-200 mt-10 py-4">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs text-slate-400">
-      所有試算與紀錄皆儲存於個人瀏覽器本機。手續費與證交稅採現行台股規則估算，實際交割金額請以券商對帳單為準。
+      所有試算與紀錄皆儲存於個人瀏覽器本機。手續費與證交稅採現行台股規則估算（小數無條件捨去），實際交割金額可於套用或歷史紀錄中直接微調。
     </div>
   </footer>
 
@@ -407,7 +607,8 @@
       cash: 501800,
       targetPrice: 6.27,
       targetRatio: 50,
-      feeDiscount: 2.8,
+      feeDiscount: 6,
+      minFee: 20,
       taxRate: 0.001,
       history: []
     };
@@ -427,7 +628,10 @@
       ratioBarCashLabel: document.getElementById('ratioBarCashLabel'),
       ratioPresetButtons: document.querySelectorAll('.ratio-preset'),
       feeDiscount: document.getElementById('feeDiscount'),
+      minFee: document.getElementById('minFee'),
       taxRate: document.getElementById('taxRate'),
+      effectiveFeeRateBadge: document.getElementById('effectiveFeeRateBadge'),
+      feePresetButtons: document.querySelectorAll('.fee-preset'),
       saveStatus: document.getElementById('saveStatus'),
       priceChangeHint: document.getElementById('priceChangeHint'),
       initialSummary: document.getElementById('initialSummary'),
@@ -457,12 +661,56 @@
       btnExportJson: document.getElementById('btnExportJson'),
       btnImportJson: document.getElementById('btnImportJson'),
       importFileInput: document.getElementById('importFileInput'),
-      toast: document.getElementById('toast')
+      toast: document.getElementById('toast'),
+
+      // Modal 1: 套用確認
+      applyModal: document.getElementById('applyModal'),
+      applyModalBadge: document.getElementById('applyModalBadge'),
+      applyModalMode: document.getElementById('applyModalMode'),
+      applyDate: document.getElementById('applyDate'),
+      applyBroker: document.getElementById('applyBroker'),
+      applyPrice: document.getElementById('applyPrice'),
+      applyShares: document.getElementById('applyShares'),
+      applySharesHint: document.getElementById('applySharesHint'),
+      applyGrossAmount: document.getElementById('applyGrossAmount'),
+      applyFeeTaxLabel: document.getElementById('applyFeeTaxLabel'),
+      applyFeeTax: document.getElementById('applyFeeTax'),
+      applyEstCashFlow: document.getElementById('applyEstCashFlow'),
+      btnResetApplyCashFlow: document.getElementById('btnResetApplyCashFlow'),
+      applyCashFlowLabel: document.getElementById('applyCashFlowLabel'),
+      applyCashFlow: document.getElementById('applyCashFlow'),
+      applyCashFlowDiff: document.getElementById('applyCashFlowDiff'),
+      applyPreviewShares: document.getElementById('applyPreviewShares'),
+      applyPreviewCash: document.getElementById('applyPreviewCash'),
+      applyPreviewRatio: document.getElementById('applyPreviewRatio'),
+      btnCancelApply: document.getElementById('btnCancelApply'),
+      btnCloseApply: document.getElementById('btnCloseApply'),
+      btnConfirmApply: document.getElementById('btnConfirmApply'),
+
+      // Modal 2: 歷史紀錄微調
+      editHistoryModal: document.getElementById('editHistoryModal'),
+      editRecordMeta: document.getElementById('editRecordMeta'),
+      editBroker: document.getElementById('editBroker'),
+      editOldCashFlow: document.getElementById('editOldCashFlow'),
+      editEstCashFlowRow: document.getElementById('editEstCashFlowRow'),
+      editEstCashFlow: document.getElementById('editEstCashFlow'),
+      btnResetEditCashFlow: document.getElementById('btnResetEditCashFlow'),
+      editCashFlow: document.getElementById('editCashFlow'),
+      editCashDeltaHint: document.getElementById('editCashDeltaHint'),
+      editCascadeCash: document.getElementById('editCascadeCash'),
+      editPreviewRecordCash: document.getElementById('editPreviewRecordCash'),
+      editPreviewCurrentCashWrap: document.getElementById('editPreviewCurrentCashWrap'),
+      editPreviewCurrentCash: document.getElementById('editPreviewCurrentCash'),
+      btnCancelEdit: document.getElementById('btnCancelEdit'),
+      btnCloseEdit: document.getElementById('btnCloseEdit'),
+      btnConfirmEdit: document.getElementById('btnConfirmEdit')
     };
 
     let state = loadState();
     let lastCalc = null;
     let toastTimer = null;
+    let pendingApplyContext = null; // { action, modeLabel, estCashFlow }
+    let editingHistoryIndex = null;
 
     function escapeHtml(str) {
       return String(str)
@@ -477,8 +725,17 @@
       return Number(Number(n).toFixed(1));
     }
 
+    function fmtFold(n) {
+      return Number(Number(n).toFixed(2));
+    }
+
     function fmtMoney(n) {
       return Math.round(n).toLocaleString('zh-TW') + ' 元';
+    }
+
+    function fmtSignedMoney(n) {
+      const r = Math.round(n);
+      return `${r > 0 ? '+' : ''}${r.toLocaleString('zh-TW')} 元`;
     }
 
     function fmtPrice(n) {
@@ -494,10 +751,11 @@
       return `${o} 股`;
     }
 
-    function calcFee(amount, discountFold) {
-      if (amount <= 0) return 0;
+    // 手續費計算：公定 0.1425% × 折數，無條件捨去（加入極小值避免 IEEE 754 浮點誤差）
+    function calcFee(amount, discountFold, minFee = 20) {
+      if (amount <= 0 || discountFold <= 0) return 0;
       const rate = 0.001425 * (discountFold / 10);
-      return Math.max(20, Math.floor(amount * rate));
+      return Math.max(minFee, Math.floor(amount * rate + 1e-9));
     }
 
     function showToast(msg) {
@@ -508,7 +766,7 @@
       toastTimer = setTimeout(() => {
         el.toast.classList.remove('translate-y-0', 'opacity-100');
         el.toast.classList.add('translate-y-16', 'opacity-0');
-      }, 2200);
+      }, 2400);
     }
 
     function sanitizeState(rawObj) {
@@ -524,18 +782,29 @@
             .map(item => ({
               date: String(item.date || '').slice(0, 20),
               symbol: String(item.symbol || '未命名標的').slice(0, 30),
+              broker: String(item.broker || '').trim().slice(0, 30),
               price: num(item.price, 0, 0),
               action: item.action === 'sell' ? 'sell' : 'buy',
               shares: Math.round(num(item.shares, 0, 0)),
               cashFlow: Math.round(num(item.cashFlow, 0, 0)),
+              estimatedCashFlow: Number.isFinite(Number(item.estimatedCashFlow)) && item.estimatedCashFlow !== null
+                ? Math.round(num(item.estimatedCashFlow, 0, 0))
+                : null,
+              feeDiscount: Number.isFinite(Number(item.feeDiscount)) && item.feeDiscount !== null
+                ? num(item.feeDiscount, DEFAULTS.feeDiscount, 0, 10)
+                : null,
               postShares: Math.round(num(item.postShares, 0, 0)),
-              postCash: Math.round(num(item.postCash, 0, 0)),
-              targetRatio: Number.isFinite(Number(item.targetRatio)) ? num(item.targetRatio, 50, 5, 95) : null
+              postCash: Math.round(num(item.postCash, 0, -Infinity)),
+              targetRatio: Number.isFinite(Number(item.targetRatio)) && item.targetRatio !== null
+                ? num(item.targetRatio, 50, 5, 95)
+                : null
             }))
         : [];
 
       const allowedTax = [0.001, 0.003];
       const parsedTax = Number(rawObj.taxRate);
+      const allowedMinFee = [0, 1, 20];
+      const parsedMinFee = Number(rawObj.minFee);
 
       return {
         symbol: String(rawObj.symbol ?? DEFAULTS.symbol).trim().slice(0, 30) || '未命名標的',
@@ -546,6 +815,7 @@
         targetPrice: num(rawObj.targetPrice, DEFAULTS.targetPrice, 0),
         targetRatio: fmtNum(num(rawObj.targetRatio, DEFAULTS.targetRatio, 5, 95)),
         feeDiscount: num(rawObj.feeDiscount, DEFAULTS.feeDiscount, 0, 10),
+        minFee: allowedMinFee.includes(parsedMinFee) ? parsedMinFee : DEFAULTS.minFee,
         taxRate: allowedTax.includes(parsedTax) ? parsedTax : DEFAULTS.taxRate,
         history: validHistory
       };
@@ -572,11 +842,27 @@
       }
     }
 
+    function updateFeeVisuals() {
+      const fold = state.feeDiscount;
+      const effPct = (0.1425 * (fold / 10)).toFixed(4);
+      el.effectiveFeeRateBadge.textContent = fold > 0
+        ? `實質手續費 ${effPct}%`
+        : `免手續費 0%`;
+
+      el.feePresetButtons.forEach(btn => {
+        const val = Number(btn.dataset.discount);
+        if (Math.abs(val - fold) < 0.001) {
+          btn.className = 'fee-preset py-1.5 text-xs font-bold rounded-lg border border-slate-900 bg-slate-900 text-white shadow-sm transition';
+        } else {
+          btn.className = 'fee-preset py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition';
+        }
+      });
+    }
+
     function updateRatioVisuals() {
       const stockR = fmtNum(state.targetRatio);
       const cashR = fmtNum(100 - stockR);
 
-      // 風格標籤
       let styleLabel = `自訂配置 ${stockR}:${cashR}`;
       let badgeCls = 'bg-blue-100 text-blue-700';
       if (stockR <= 35) {
@@ -599,15 +885,12 @@
       el.ratioStyleBadge.textContent = styleLabel;
       el.ratioStyleBadge.className = `text-[11px] font-semibold px-2 py-0.5 rounded-full ${badgeCls}`;
 
-      // 進度條與文字
       el.ratioBarStock.style.width = `${stockR}%`;
       el.ratioBarStockLabel.textContent = `股票 ${stockR}%`;
       el.ratioBarCashLabel.textContent = `防禦現金 ${cashR}%`;
 
-      // 同步防禦現金按鈕文字
       el.btnSyncRatio.textContent = `依 ${stockR}:${cashR} 同步防禦現金`;
 
-      // 快捷按鈕高亮
       el.ratioPresetButtons.forEach(btn => {
         const val = Number(btn.dataset.ratio);
         if (Math.abs(val - stockR) < 0.01) {
@@ -628,8 +911,10 @@
       el.targetRatio.value = fmtNum(state.targetRatio);
       el.targetCashRatio.value = fmtNum(100 - state.targetRatio);
       el.feeDiscount.value = state.feeDiscount;
+      el.minFee.value = String(state.minFee);
       el.taxRate.value = String(state.taxRate);
       updateRatioVisuals();
+      updateFeeVisuals();
     }
 
     function readInputsToState() {
@@ -640,14 +925,16 @@
       state.cash = Math.max(0, parseFloat(el.cash.value) || 0);
       state.targetPrice = Math.max(0, parseFloat(el.targetPrice.value) || 0);
       state.feeDiscount = Math.min(10, Math.max(0, parseFloat(el.feeDiscount.value) || 0));
+      state.minFee = Number(el.minFee.value);
+      if (![0, 1, 20].includes(state.minFee)) state.minFee = 20;
       state.taxRate = parseFloat(el.taxRate.value) || 0.001;
     }
 
-    function evaluatePlan(action, sharesToTrade, price, totalShares, cash, discountFold, taxRate) {
+    function evaluatePlan(action, sharesToTrade, price, totalShares, cash, discountFold, taxRate, minFee) {
       const tradeShares = Math.max(0, Math.round(sharesToTrade));
       const grossAmount = tradeShares * price;
-      const fee = calcFee(grossAmount, discountFold);
-      const tax = action === 'sell' ? Math.floor(grossAmount * taxRate) : 0;
+      const fee = calcFee(grossAmount, discountFold, minFee);
+      const tax = action === 'sell' ? Math.floor(grossAmount * taxRate + 1e-9) : 0;
 
       if (action === 'buy') {
         const cashNeeded = Math.round(grossAmount + fee);
@@ -675,6 +962,7 @@
       }
       const isBuy = plan.action === 'buy';
       const accentClass = isBuy ? 'text-twGreen' : 'text-twRed';
+      const foldLabel = state.feeDiscount === 10 ? '原價' : `${fmtFold(state.feeDiscount)} 折`;
       const warningHtml = (isBuy && plan.postCash < 0)
         ? `<div class="flex justify-between items-center pt-1.5 mt-1.5 border-t border-rose-100 text-twRed font-bold"><span>⚠ 防禦現金不足</span><span class="font-mono">缺 ${fmtMoney(-plan.postCash)}</span></div>`
         : '';
@@ -689,7 +977,7 @@
           <span class="font-mono text-slate-700">${fmtMoney(plan.grossAmount)}</span>
         </div>
         <div class="flex justify-between items-center py-0.5">
-          <span class="text-slate-500">手續費${isBuy ? '' : '＋證交稅'}</span>
+          <span class="text-slate-500">手續費（${foldLabel}）${isBuy ? '' : '＋證交稅'}</span>
           <span class="font-mono text-slate-700">${fmtMoney(plan.fee + plan.tax)}</span>
         </div>
         <div class="flex justify-between items-center py-1.5 my-1 px-2.5 rounded-lg ${isBuy ? 'bg-emerald-50/80' : 'bg-rose-50/80'}">
@@ -710,6 +998,7 @@
 
     function render() {
       updateRatioVisuals();
+      updateFeeVisuals();
 
       const stockR = fmtNum(state.targetRatio);
       const cashR = fmtNum(100 - stockR);
@@ -786,23 +1075,25 @@
           ? Math.min(Math.floor(totalShares / 1000) * 1000, Math.round(Math.abs(diffAmount) / (state.targetPrice * 1000)) * 1000)
           : 0;
 
-      const exactPlan = evaluatePlan(action === 'sell' ? 'sell' : 'buy', exactShares, state.targetPrice, totalShares, state.cash, state.feeDiscount, state.taxRate);
-      const lotPlan = evaluatePlan(action === 'sell' ? 'sell' : 'buy', lotShares, state.targetPrice, totalShares, state.cash, state.feeDiscount, state.taxRate);
+      const exactPlan = evaluatePlan(action === 'sell' ? 'sell' : 'buy', exactShares, state.targetPrice, totalShares, state.cash, state.feeDiscount, state.taxRate, state.minFee);
+      const lotPlan = evaluatePlan(action === 'sell' ? 'sell' : 'buy', lotShares, state.targetPrice, totalShares, state.cash, state.feeDiscount, state.taxRate, state.minFee);
 
       lastCalc = { action, exactPlan, lotPlan };
+
+      const foldText = state.feeDiscount === 10 ? '原價' : `${fmtFold(state.feeDiscount)} 折`;
 
       // 更新深色看板
       if (action === 'buy') {
         el.actionBadge.textContent = '加碼買進';
         el.actionBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-950/90 text-emerald-300 border border-emerald-500/40';
-        el.bannerTag.textContent = '需從防禦現金撥出至交割戶（精準版含預估手續費）';
+        el.bannerTag.textContent = `需從防禦現金撥出至交割戶（精準版含 ${foldText} 手續費）`;
         el.bannerAmount.textContent = `應準備 ${fmtMoney(exactPlan.netCashFlow)}`;
         el.bannerAmount.className = 'text-4xl sm:text-5xl font-extrabold tracking-tight font-mono text-emerald-400';
         el.bannerSub.innerHTML = `在 <strong class="text-white font-mono">${fmtPrice(state.targetPrice)}</strong> 時，股現比為 <strong class="text-amber-300 font-mono">${ratioAtTarget.toFixed(1)}% : ${(100 - ratioAtTarget).toFixed(1)}%</strong>。需買進 <strong class="text-white font-mono">${fmtShares(exactPlan.tradeShares)}</strong>（含手續費 ${fmtMoney(exactPlan.fee)}）以調整回目標 <strong class="text-white font-mono">${stockR}:${cashR}</strong>。`;
       } else if (action === 'sell') {
         el.actionBadge.textContent = '減碼變現';
         el.actionBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-950/90 text-rose-300 border border-rose-500/40';
-        el.bannerTag.textContent = '賣出部分持股轉回防禦現金（精準版已扣除費稅）';
+        el.bannerTag.textContent = `賣出部分持股轉回防禦現金（精準版已扣除 ${foldText} 手續費與證交稅）`;
         el.bannerAmount.textContent = `預計收回 ${fmtMoney(exactPlan.netCashFlow)}`;
         el.bannerAmount.className = 'text-4xl sm:text-5xl font-extrabold tracking-tight font-mono text-rose-400';
         el.bannerSub.innerHTML = `在 <strong class="text-white font-mono">${fmtPrice(state.targetPrice)}</strong> 時，股現比為 <strong class="text-amber-300 font-mono">${ratioAtTarget.toFixed(1)}% : ${(100 - ratioAtTarget).toFixed(1)}%</strong>。應賣出 <strong class="text-white font-mono">${fmtShares(exactPlan.tradeShares)}</strong>（已扣費稅 ${fmtMoney(exactPlan.fee + exactPlan.tax)}）以調整回目標 <strong class="text-white font-mono">${stockR}:${cashR}</strong>。`;
@@ -902,24 +1193,43 @@
 
     function renderHistory() {
       if (!state.history.length) {
-        el.historyWrap.innerHTML = `<div class="py-8 px-4 text-center text-xs text-slate-400">尚無再平衡紀錄。點擊上方「記錄並套用此結果」即可自動更新最新張數與現金。</div>`;
+        el.historyWrap.innerHTML = `<div class="py-8 px-4 text-center text-xs text-slate-400">尚無再平衡紀錄。點擊上方「記錄並套用此結果」即可核對實際交割金額並自動更新最新張數與現金。</div>`;
         return;
       }
 
-      const rows = state.history.map(item => {
+      const rows = state.history.map((item, idx) => {
         const ratioText = Number.isFinite(Number(item.targetRatio)) && item.targetRatio !== null
           ? `${fmtNum(item.targetRatio)}:${fmtNum(100 - item.targetRatio)}`
           : '50:50';
+
+        const brokerHtml = item.broker
+          ? `<span class="inline-block ml-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">${escapeHtml(item.broker)}</span>`
+          : '';
+
+        const isAdjusted = item.estimatedCashFlow !== null && Math.round(item.cashFlow) !== Math.round(item.estimatedCashFlow);
+        const diffVal = isAdjusted ? Math.round(item.cashFlow - item.estimatedCashFlow) : 0;
+        const adjustedHint = isAdjusted
+          ? `<div class="text-[10px] text-amber-700 font-medium mt-0.5"><span class="px-1 py-0.2 bg-amber-100 rounded mr-1">已微調</span>差額 ${fmtSignedMoney(diffVal)}</div>`
+          : '';
+
         return `
           <tr class="hover:bg-slate-50">
             <td class="py-2.5 px-4 text-slate-600 font-mono whitespace-nowrap">${escapeHtml(item.date)}</td>
-            <td class="py-2.5 px-4 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(item.symbol)}</td>
+            <td class="py-2.5 px-4 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(item.symbol)}${brokerHtml}</td>
             <td class="py-2.5 px-4 text-center font-mono text-slate-500 whitespace-nowrap">${ratioText}</td>
             <td class="py-2.5 px-4 text-right font-mono text-slate-800 whitespace-nowrap">${fmtPrice(item.price)}</td>
             <td class="py-2.5 px-4 text-right font-bold whitespace-nowrap ${item.action === 'buy' ? 'text-twGreen' : 'text-twRed'}">${item.action === 'buy' ? '買進' : '賣出'} ${fmtShares(item.shares)}</td>
-            <td class="py-2.5 px-4 text-right font-mono text-slate-800 whitespace-nowrap">${fmtMoney(item.cashFlow)}</td>
+            <td class="py-2.5 px-4 text-right font-mono text-slate-900 font-semibold whitespace-nowrap">
+              <div>${fmtMoney(item.cashFlow)}</div>
+              ${adjustedHint}
+            </td>
             <td class="py-2.5 px-4 text-right font-mono font-semibold text-slate-900 whitespace-nowrap">${fmtShares(item.postShares)}</td>
             <td class="py-2.5 px-4 text-right font-mono text-slate-700 whitespace-nowrap">${fmtMoney(item.postCash)}</td>
+            <td class="py-2.5 px-4 text-center whitespace-nowrap">
+              <button type="button" class="btn-edit-history px-2.5 py-1 text-[11px] font-semibold rounded-lg border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 transition" data-index="${idx}">
+                微調金額
+              </button>
+            </td>
           </tr>
         `;
       }).join('');
@@ -929,13 +1239,14 @@
           <thead class="bg-slate-50/80 text-slate-600 font-semibold border-b border-slate-200">
             <tr>
               <th class="py-2.5 px-4">日期</th>
-              <th class="py-2.5 px-4">標的</th>
+              <th class="py-2.5 px-4">標的／券商</th>
               <th class="py-2.5 px-4 text-center">目標比</th>
               <th class="py-2.5 px-4 text-right">執行價位</th>
               <th class="py-2.5 px-4 text-right">交易數量</th>
-              <th class="py-2.5 px-4 text-right">交割金額</th>
+              <th class="py-2.5 px-4 text-right">實際交割金額</th>
               <th class="py-2.5 px-4 text-right">執行後總股數</th>
               <th class="py-2.5 px-4 text-right">執行後現金</th>
+              <th class="py-2.5 px-4 text-center">操作</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100">${rows}</tbody>
@@ -943,45 +1254,284 @@
       `;
     }
 
-    function applyPlan(plan) {
+    // ============ Modal 1：套用再平衡（可微調實際交割金額） ============
+
+    function openApplyModal(plan, modeLabel) {
       if (!plan || plan.tradeShares === 0) return;
-      const stockR = fmtNum(state.targetRatio);
-      const cashR = fmtNum(100 - stockR);
-      const modeText = plan.action === 'buy'
-        ? `確定要依目標 ${stockR}:${cashR} 套用「在 ${state.targetPrice} 元買進 ${fmtShares(plan.tradeShares)}（投入 ${fmtMoney(plan.netCashFlow)}）」並更新為最新持有部位嗎？`
-        : `確定要依目標 ${stockR}:${cashR} 套用「在 ${state.targetPrice} 元賣出 ${fmtShares(plan.tradeShares)}（收回 ${fmtMoney(plan.netCashFlow)}）」並更新為最新持有部位嗎？`;
 
-      if (!confirm(modeText)) return;
-
-      state.history.unshift({
-        date: new Date().toISOString().slice(0, 10),
-        symbol: state.symbol,
-        price: state.targetPrice,
+      pendingApplyContext = {
         action: plan.action,
-        shares: plan.tradeShares,
-        cashFlow: plan.netCashFlow,
-        postShares: plan.postShares,
-        postCash: plan.postCash,
+        modeLabel,
+        estCashFlow: plan.netCashFlow
+      };
+
+      const isBuy = plan.action === 'buy';
+      el.applyModalBadge.textContent = isBuy ? '加碼買進' : '減碼賣出';
+      el.applyModalBadge.className = isBuy
+        ? 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700'
+        : 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700';
+      el.applyModalMode.textContent = modeLabel;
+      el.applyCashFlowLabel.textContent = isBuy
+        ? '實際扣款交割金額 (NT$，可依對帳單微調)'
+        : '實際入帳交割金額 (NT$，可依對帳單微調)';
+
+      const lastBroker = state.history.length && state.history[0].broker ? state.history[0].broker : '';
+      el.applyDate.value = new Date().toISOString().slice(0, 10);
+      el.applyBroker.value = lastBroker;
+      el.applyPrice.value = state.targetPrice;
+      el.applyShares.value = plan.tradeShares;
+      el.applyCashFlow.value = plan.netCashFlow;
+
+      recalcApplyModal(false);
+
+      el.applyModal.classList.remove('hidden');
+      el.applyModal.classList.add('flex');
+      setTimeout(() => el.applyCashFlow.focus(), 50);
+    }
+
+    function closeApplyModal() {
+      el.applyModal.classList.add('hidden');
+      el.applyModal.classList.remove('flex');
+      pendingApplyContext = null;
+    }
+
+    function recalcApplyModal(syncCashFlowToEst) {
+      if (!pendingApplyContext) return;
+
+      const action = pendingApplyContext.action;
+      const isBuy = action === 'buy';
+      const totalShares = state.lots * 1000 + state.oddShares;
+      const price = Math.max(0, parseFloat(el.applyPrice.value) || 0);
+      const shares = Math.max(0, Math.round(parseFloat(el.applyShares.value) || 0));
+
+      el.applySharesHint.textContent = fmtShares(shares);
+
+      const gross = shares * price;
+      const fee = calcFee(gross, state.feeDiscount, state.minFee);
+      const tax = isBuy ? 0 : Math.floor(gross * state.taxRate + 1e-9);
+      const estCashFlow = isBuy
+        ? Math.round(gross + fee)
+        : Math.max(0, Math.round(gross - fee - tax));
+
+      pendingApplyContext.estCashFlow = estCashFlow;
+
+      const foldLabel = state.feeDiscount === 10 ? '原價' : `${fmtFold(state.feeDiscount)} 折`;
+      el.applyGrossAmount.textContent = fmtMoney(gross);
+      el.applyFeeTaxLabel.textContent = isBuy
+        ? `系統試算手續費（${foldLabel}）`
+        : `系統試算手續費（${foldLabel}）＋證交稅`;
+      el.applyFeeTax.textContent = fmtMoney(fee + tax);
+      el.applyEstCashFlow.textContent = fmtMoney(estCashFlow);
+
+      if (syncCashFlowToEst) {
+        el.applyCashFlow.value = estCashFlow;
+      }
+
+      const actualCashFlow = Math.max(0, Math.round(parseFloat(el.applyCashFlow.value) || 0));
+      const diff = actualCashFlow - estCashFlow;
+
+      if (diff === 0) {
+        el.applyCashFlowDiff.textContent = '與試算一致';
+        el.applyCashFlowDiff.className = 'text-[11px] font-mono font-semibold text-emerald-700';
+      } else {
+        el.applyCashFlowDiff.textContent = `已微調：${fmtSignedMoney(diff)}`;
+        el.applyCashFlowDiff.className = 'text-[11px] font-mono font-bold text-amber-800';
+      }
+
+      const postShares = isBuy ? (totalShares + shares) : Math.max(0, totalShares - shares);
+      const postCash = isBuy ? Math.round(state.cash - actualCashFlow) : Math.round(state.cash + actualCashFlow);
+      const postStockVal = postShares * price;
+      const postTotal = postStockVal + postCash;
+      const postRatio = postTotal > 0 ? (postStockVal / postTotal) * 100 : 0;
+
+      el.applyPreviewShares.textContent = fmtShares(postShares);
+      el.applyPreviewCash.textContent = fmtMoney(postCash);
+      el.applyPreviewCash.className = postCash < 0
+        ? 'text-xs sm:text-sm font-mono font-bold text-rose-400 mt-0.5'
+        : 'text-xs sm:text-sm font-mono font-bold text-emerald-300 mt-0.5';
+      el.applyPreviewRatio.textContent = `${postRatio.toFixed(1)}% : ${(100 - postRatio).toFixed(1)}%`;
+    }
+
+    function confirmApplyModal() {
+      if (!pendingApplyContext) return;
+
+      const action = pendingApplyContext.action;
+      const isBuy = action === 'buy';
+      const totalShares = state.lots * 1000 + state.oddShares;
+      const price = Math.max(0, parseFloat(el.applyPrice.value) || 0);
+      const shares = Math.max(0, Math.round(parseFloat(el.applyShares.value) || 0));
+      const actualCashFlow = Math.max(0, Math.round(parseFloat(el.applyCashFlow.value) || 0));
+      const dateStr = el.applyDate.value || new Date().toISOString().slice(0, 10);
+      const brokerStr = el.applyBroker.value.trim().slice(0, 30);
+
+      if (price <= 0 || shares <= 0) {
+        alert('請輸入大於 0 的成交價與成交股數。');
+        return;
+      }
+      if (!isBuy && shares > totalShares) {
+        alert(`賣出股數（${fmtShares(shares)}）不可超過目前持有總股數（${fmtShares(totalShares)}）。`);
+        return;
+      }
+
+      const postShares = isBuy ? (totalShares + shares) : Math.max(0, totalShares - shares);
+      const postCash = isBuy ? Math.round(state.cash - actualCashFlow) : Math.round(state.cash + actualCashFlow);
+
+      if (postCash < 0) {
+        if (!confirm(`注意：依實際交割金額 ${fmtMoney(actualCashFlow)} 扣除後，防禦現金會不足 ${fmtMoney(-postCash)}（將以 0 元記帳）。確定仍要套用嗎？`)) {
+          return;
+        }
+      }
+
+      const stockR = fmtNum(state.targetRatio);
+      state.history.unshift({
+        date: dateStr,
+        symbol: state.symbol,
+        broker: brokerStr,
+        price: price,
+        action: action,
+        shares: shares,
+        cashFlow: actualCashFlow,
+        estimatedCashFlow: pendingApplyContext.estCashFlow,
+        feeDiscount: state.feeDiscount,
+        postShares: postShares,
+        postCash: Math.max(0, postCash),
         targetRatio: stockR
       });
 
-      state.basePrice = state.targetPrice;
-      state.lots = Math.floor(plan.postShares / 1000);
-      state.oddShares = plan.postShares % 1000;
-      state.cash = Math.max(0, plan.postCash);
+      state.basePrice = price;
+      state.lots = Math.floor(postShares / 1000);
+      state.oddShares = postShares % 1000;
+      state.cash = Math.max(0, postCash);
 
+      closeApplyModal();
       syncInputsFromState();
       saveState('已套用並記憶');
       render();
-      showToast('已記錄本次再平衡並更新最新部位！');
+      showToast('已依實際交割金額寫入紀錄並更新部位！');
     }
 
-    // 匯出 JSON 備份
+    // ============ Modal 2：微調歷史紀錄實際交割金額 ============
+
+    function openEditHistoryModal(idx) {
+      const item = state.history[idx];
+      if (!item) return;
+
+      editingHistoryIndex = idx;
+      const isBuy = item.action === 'buy';
+
+      el.editRecordMeta.innerHTML = `
+        <div class="flex justify-between">
+          <span class="text-slate-500">交易日期與標的</span>
+          <strong class="text-slate-900 font-mono">${escapeHtml(item.date)}｜${escapeHtml(item.symbol)}</strong>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500">成交內容</span>
+          <strong class="${isBuy ? 'text-twGreen' : 'text-twRed'}">${isBuy ? '買進' : '賣出'} ${fmtShares(item.shares)} @ ${fmtPrice(item.price)}</strong>
+        </div>
+      `;
+
+      el.editBroker.value = item.broker || '';
+      el.editOldCashFlow.textContent = fmtMoney(item.cashFlow);
+
+      if (item.estimatedCashFlow !== null && Number.isFinite(item.estimatedCashFlow)) {
+        el.editEstCashFlowRow.classList.remove('hidden');
+        el.editEstCashFlow.textContent = fmtMoney(item.estimatedCashFlow);
+      } else {
+        el.editEstCashFlowRow.classList.add('hidden');
+      }
+
+      el.editCashFlow.value = item.cashFlow;
+      el.editCascadeCash.checked = true;
+
+      updateEditHistoryPreview();
+
+      el.editHistoryModal.classList.remove('hidden');
+      el.editHistoryModal.classList.add('flex');
+      setTimeout(() => el.editCashFlow.focus(), 50);
+    }
+
+    function closeEditHistoryModal() {
+      el.editHistoryModal.classList.add('hidden');
+      el.editHistoryModal.classList.remove('flex');
+      editingHistoryIndex = null;
+    }
+
+    function updateEditHistoryPreview() {
+      if (editingHistoryIndex === null) return;
+      const item = state.history[editingHistoryIndex];
+      if (!item) return;
+
+      const oldFlow = Math.round(item.cashFlow);
+      const newFlow = Math.max(0, Math.round(parseFloat(el.editCashFlow.value) || 0));
+      const flowDiff = newFlow - oldFlow;
+
+      // 買進花越多錢，剩餘現金越少；賣出拿越多錢，剩餘現金越多
+      const cashDelta = item.action === 'buy' ? (oldFlow - newFlow) : (newFlow - oldFlow);
+
+      if (flowDiff === 0) {
+        el.editCashDeltaHint.textContent = '交割金額無變動';
+        el.editCashDeltaHint.className = 'text-xs font-mono font-semibold text-slate-500';
+      } else {
+        el.editCashDeltaHint.textContent = `交割金額 ${fmtSignedMoney(flowDiff)} → 剩餘現金影響 ${fmtSignedMoney(cashDelta)}`;
+        el.editCashDeltaHint.className = cashDelta >= 0
+          ? 'text-xs font-mono font-bold text-emerald-700'
+          : 'text-xs font-mono font-bold text-rose-700';
+      }
+
+      const newRecordPostCash = Math.round(item.postCash + cashDelta);
+      el.editPreviewRecordCash.textContent = `${fmtMoney(item.postCash)} → ${fmtMoney(newRecordPostCash)}`;
+
+      if (el.editCascadeCash.checked) {
+        el.editPreviewCurrentCashWrap.classList.remove('hidden');
+        const newCurrentCash = Math.max(0, Math.round(state.cash + cashDelta));
+        el.editPreviewCurrentCash.textContent = `${fmtMoney(state.cash)} → ${fmtMoney(newCurrentCash)}`;
+      } else {
+        el.editPreviewCurrentCashWrap.classList.add('hidden');
+      }
+    }
+
+    function confirmEditHistoryModal() {
+      if (editingHistoryIndex === null) return;
+      const idx = editingHistoryIndex;
+      const item = state.history[idx];
+      if (!item) return;
+
+      const oldFlow = Math.round(item.cashFlow);
+      const newFlow = Math.max(0, Math.round(parseFloat(el.editCashFlow.value) || 0));
+      const cashDelta = item.action === 'buy' ? (oldFlow - newFlow) : (newFlow - oldFlow);
+
+      // 若舊資料原本沒有 estimatedCashFlow，在首次微調時把原交割金額記為參考基準
+      if (item.estimatedCashFlow === null && newFlow !== oldFlow) {
+        item.estimatedCashFlow = oldFlow;
+      }
+
+      item.broker = el.editBroker.value.trim().slice(0, 30);
+      item.cashFlow = newFlow;
+
+      if (el.editCascadeCash.checked) {
+        // state.history 由新到舊排序：idx 本身及所有更新的紀錄 (idx-1 ... 0) 一併修正
+        for (let k = idx; k >= 0; k--) {
+          state.history[k].postCash = Math.round(state.history[k].postCash + cashDelta);
+        }
+        state.cash = Math.max(0, Math.round(state.cash + cashDelta));
+      } else {
+        item.postCash = Math.round(item.postCash + cashDelta);
+      }
+
+      closeEditHistoryModal();
+      syncInputsFromState();
+      saveState('已微調交割金額');
+      render();
+      showToast(cashDelta === 0 ? '已更新該筆紀錄備註！' : `已微調實際交割金額（現金校正 ${fmtSignedMoney(cashDelta)}）`);
+    }
+
+    // ============ 匯出與匯入 JSON 備份 ============
+
     function exportJsonBackup() {
       readInputsToState();
       const payload = {
         app: 'leverage_rebalance_calc',
-        version: 1,
+        version: 2,
         exportedAt: new Date().toISOString(),
         data: state
       };
@@ -1006,7 +1556,6 @@
       showToast(`已匯出備份檔：${filename}`);
     }
 
-    // 匯入 JSON 還原
     function handleImportFile(file) {
       if (!file) return;
       const reader = new FileReader();
@@ -1027,7 +1576,7 @@
 
           const imported = sanitizeState(rawData);
           const stockR = fmtNum(imported.targetRatio);
-          const msg = `即將還原備份資料並覆蓋目前畫面：\n\n• 標的：${imported.symbol}\n• 目標股現比：${stockR}:${fmtNum(100 - stockR)}\n• 持有：${fmtShares(imported.lots * 1000 + imported.oddShares)}\n• 防禦現金：${fmtMoney(imported.cash)}\n• 歷史紀錄：${imported.history.length} 筆\n\n確定要匯入嗎？`;
+          const msg = `即將還原備份資料並覆蓋目前畫面：\n\n• 標的：${imported.symbol}\n• 目標股現比：${stockR}:${fmtNum(100 - stockR)}\n• 手續費折數：${fmtFold(imported.feeDiscount)} 折\n• 持有：${fmtShares(imported.lots * 1000 + imported.oddShares)}\n• 防禦現金：${fmtMoney(imported.cash)}\n• 歷史紀錄：${imported.history.length} 筆\n\n確定要匯入嗎？`;
 
           if (!confirm(msg)) return;
 
@@ -1043,12 +1592,25 @@
       reader.readAsText(file, 'UTF-8');
     }
 
-    // 一般欄位事件綁定
-    ['symbol', 'basePrice', 'lots', 'oddShares', 'cash', 'targetPrice', 'feeDiscount', 'taxRate'].forEach(key => {
+    // ============ 事件綁定 ============
+
+    ['symbol', 'basePrice', 'lots', 'oddShares', 'cash', 'targetPrice', 'feeDiscount', 'minFee', 'taxRate'].forEach(key => {
       el[key].addEventListener('input', () => {
         readInputsToState();
         saveState();
         render();
+      });
+    });
+
+    // 手續費折數快捷按鈕
+    el.feePresetButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const val = Number(btn.dataset.discount);
+        state.feeDiscount = val;
+        el.feeDiscount.value = val;
+        saveState();
+        render();
+        showToast(val === 10 ? '已切換手續費為原價 (0.1425%)' : `已切換手續費為 ${val} 折`);
       });
     });
 
@@ -1129,21 +1691,66 @@
     });
 
     el.btnReset.addEventListener('click', () => {
-      if (!confirm('確定要重設欄位為 00985L 預設範例（50:50）嗎？（歷史紀錄會保留）')) return;
+      if (!confirm('確定要重設欄位為預設範例（50:50、手續費 6 折）嗎？（歷史紀錄會保留）')) return;
       const keepHistory = state.history;
       state = { ...DEFAULTS, history: keepHistory };
       syncInputsFromState();
       saveState('已重設範例');
       render();
-      showToast('已重設為 00985L 預設範例');
+      showToast('已重設為預設範例');
     });
 
+    // 開啟套用確認視窗
     el.btnApplyExact.addEventListener('click', () => {
-      if (lastCalc) applyPlan(lastCalc.exactPlan);
+      if (lastCalc) openApplyModal(lastCalc.exactPlan, '精準含零股');
     });
 
     el.btnApplyLot.addEventListener('click', () => {
-      if (lastCalc) applyPlan(lastCalc.lotPlan);
+      if (lastCalc) openApplyModal(lastCalc.lotPlan, '純整張執行');
+    });
+
+    // Modal 1 互動事件
+    el.applyPrice.addEventListener('input', () => recalcApplyModal(true));
+    el.applyShares.addEventListener('input', () => recalcApplyModal(true));
+    el.applyCashFlow.addEventListener('input', () => recalcApplyModal(false));
+    el.btnResetApplyCashFlow.addEventListener('click', () => recalcApplyModal(true));
+    el.btnCancelApply.addEventListener('click', closeApplyModal);
+    el.btnCloseApply.addEventListener('click', closeApplyModal);
+    el.btnConfirmApply.addEventListener('click', confirmApplyModal);
+    el.applyModal.addEventListener('click', (e) => {
+      if (e.target === el.applyModal) closeApplyModal();
+    });
+
+    // Modal 2 互動事件（歷史紀錄微調）
+    el.historyWrap.addEventListener('click', (e) => {
+      const btn = e.target.closest('.btn-edit-history');
+      if (!btn) return;
+      const idx = Number(btn.dataset.index);
+      if (Number.isInteger(idx)) openEditHistoryModal(idx);
+    });
+    el.editCashFlow.addEventListener('input', updateEditHistoryPreview);
+    el.editCascadeCash.addEventListener('change', updateEditHistoryPreview);
+    el.btnResetEditCashFlow.addEventListener('click', () => {
+      if (editingHistoryIndex === null) return;
+      const item = state.history[editingHistoryIndex];
+      if (item && item.estimatedCashFlow !== null) {
+        el.editCashFlow.value = item.estimatedCashFlow;
+        updateEditHistoryPreview();
+      }
+    });
+    el.btnCancelEdit.addEventListener('click', closeEditHistoryModal);
+    el.btnCloseEdit.addEventListener('click', closeEditHistoryModal);
+    el.btnConfirmEdit.addEventListener('click', confirmEditHistoryModal);
+    el.editHistoryModal.addEventListener('click', (e) => {
+      if (e.target === el.editHistoryModal) closeEditHistoryModal();
+    });
+
+    // 按下 Esc 關閉視窗
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (!el.applyModal.classList.contains('hidden')) closeApplyModal();
+        if (!el.editHistoryModal.classList.contains('hidden')) closeEditHistoryModal();
+      }
     });
 
     el.btnClearHistory.addEventListener('click', () => {
