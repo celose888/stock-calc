@@ -115,10 +115,42 @@
           const cashR = Number((100 - stockR).toFixed(1));
           return `已記憶：${data.symbol} · ${qtyText} · 目標 ${stockR}:${cashR} · 基準 ${data.basePrice} 元`;
         }
+      },
+      {
+        title: '00685L 蛛網點位試算機',
+        subtitle: '前波高點回檔階梯加碼（1-2-2-2-3）與收網試算',
+        description: '專為 00685L 群益臺灣加權正2 設計，支援 5 層寬網、10 層密網與自訂權重，內建 6 折手續費、單格／全網收網淨利試算及執行進度追蹤。',
+        href: './spiderweb.html',
+        category: '網格策略',
+        badge: '網',
+        theme: 'emerald',
+        tags: ['00685L 專用', '1-2-2-2-3 階梯', '6 折手續費'],
+        storageKey: 'stock_calc_spiderweb_v1',
+        getSavedSummary: (data) => {
+          if (!data || !data.peakPrice) return '';
+          const code = data.etfCode || '00685L';
+          const cashStr = Number(data.totalCash || 0).toLocaleString('zh-TW');
+          let totalLevels = 5;
+          if (data.gridMode === 'dense10') {
+            totalLevels = 10;
+          } else if (data.gridMode === 'custom') {
+            const parsed = String(data.customWeights || '')
+              .split(/[,，\s]+/)
+              .map(s => parseFloat(s.trim()))
+              .filter(n => !isNaN(n) && n > 0);
+            totalLevels = parsed.length > 0 ? parsed.length : 5;
+          }
+          const checkedMap = data.checkedLevels || {};
+          let checkedCount = 0;
+          for (let i = 1; i <= totalLevels; i++) {
+            if (checkedMap[i]) checkedCount++;
+          }
+          return `已記憶：${code} · 高點 ${data.peakPrice} 元 · 戰備 ${cashStr} 元 · 已買 ${checkedCount}/${totalLevels} 層`;
+        }
       }
 
       /* -----------------------------------------------------------------------
-       * 【未來新增第 3 支計算機範本】
+       * 【未來新增第 4 支計算機範本】
        * 1. 將新檔案（例如 average.html）上傳至 stock-calc 資料夾
        * 2. 複製下方區塊貼到上一組大括號之後（記得加上開頭的逗號）並修改文字即可：
        *
@@ -129,7 +161,7 @@
        *   href: './average.html',
        *   category: '交易成本',
        *   badge: '攤',
-       *   theme: 'emerald',
+       *   theme: 'amber',
        *   tags: ['平均成本', '分批加碼'],
        *   storageKey: ''
        * }
